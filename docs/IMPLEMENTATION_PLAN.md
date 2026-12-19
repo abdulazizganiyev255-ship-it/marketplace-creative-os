@@ -3,7 +3,8 @@
 ## Current release state
 - Six specialist skills have 48 adversarial eval cases and structural contracts: Product Researcher (7), Marketing Strategist (6), Creative Director (9), Image Generation Engineer (10), Product Fidelity & Compositor (8), and Elite Visual Auditor (8).
 - External GitHub repository research is documented with inspected source files, license checks, and explicit adoption decisions.
-- Image Generation Engineer now includes provider capability registry requirements, reference MIME/size preflight, plan-bound paid-call authorization, secret redaction, and UNKNOWN timeout handling. Its adversarial suite has 10 cases.
+- Provider Capability Registry v1.0 now has a strict schema, empty-by-default example, evidence timestamp/source fields, explicit SUPPORTED/UNSUPPORTED/UNKNOWN controls, reference-image limits, timeout/idempotency semantics, pricing provenance, and a validator. No provider is marked verified until official documentation is inspected.
+- Image Generation Engineer includes provider capability registry requirements, reference MIME/size preflight, plan-bound paid-call authorization, secret redaction, and UNKNOWN timeout handling. Its adversarial suite has 10 cases.
 - Product Fidelity & Compositor now includes dimension-mismatch placement and explicit occlusion/layer-order safeguards. Its adversarial suite has 8 cases.
 - Elite Visual Auditor now includes prompt-adherence and conditional interaction-affordance diagnostics. Its adversarial suite has 8 cases.
 - Creative Director now chooses a per-slide production route and records marketplace compliance as VERIFIED or NOT_ASSESSED, with no transfer of Amazon rules to Uzum. Its adversarial suite has 9 cases.
