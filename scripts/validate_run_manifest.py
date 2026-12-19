@@ -53,6 +53,22 @@ def validate_manifest(
     if len(asset_ids) != len(known_assets):
         errors.append("duplicate asset_id in assets")
 
+    generation_ids = [run["generation_id"] for run in manifest["generation_runs"]]
+    if len(generation_ids) != len(set(generation_ids)):
+        errors.append("duplicate generation_id in generation_runs")
+
+    approval_ids = [approval["approval_id"] for approval in manifest["approvals"]]
+    if len(approval_ids) != len(set(approval_ids)):
+        errors.append("duplicate approval_id in approvals")
+
+    frozen_plan_hash = manifest["artifacts"]["gallery_plan"]["sha256"].lower()
+    for approval in manifest["approvals"]:
+        if approval["scope"] in {"plan", "paid_generation"}:
+            if approval.get("plan_sha256", "").lower() != frozen_plan_hash:
+                errors.append(
+                    f"approval {approval['approval_id']} plan_sha256 mismatch with gallery_plan artifact"
+                )
+
     for asset in manifest["assets"]:
         for parent_id in asset.get("derived_from", []):
             if parent_id not in known_assets:
