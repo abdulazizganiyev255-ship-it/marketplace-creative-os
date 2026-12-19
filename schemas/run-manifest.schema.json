@@ -160,6 +160,24 @@
         "bytes": {"type": "integer", "minimum": 1},
         "width": {"type": "integer", "minimum": 1},
         "height": {"type": "integer", "minimum": 1},
+        "preflight": {
+          "type": "object",
+          "required": ["validation", "mime_type", "format", "byte_size", "sha256", "width", "height", "raw_width", "raw_height", "exif_orientation", "has_alpha"],
+          "properties": {
+            "validation": {"const": "PASS"},
+            "mime_type": {"enum": ["image/jpeg", "image/png", "image/webp"]},
+            "format": {"enum": ["JPEG", "PNG", "WEBP"]},
+            "byte_size": {"type": "integer", "minimum": 1},
+            "sha256": {"$ref": "#/$defs/sha256"},
+            "width": {"type": "integer", "minimum": 1},
+            "height": {"type": "integer", "minimum": 1},
+            "raw_width": {"type": "integer", "minimum": 1},
+            "raw_height": {"type": "integer", "minimum": 1},
+            "exif_orientation": {"type": "integer", "minimum": 1, "maximum": 8},
+            "has_alpha": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        },
         "immutable": {"type": "boolean"},
         "derived_from": {"type": "array", "items": {"type": "string"}},
         "created_at": {"type": "string", "format": "date-time"}
