@@ -22,7 +22,7 @@ python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-t
 ```
 
 ## Current status
-Core contracts exist for Product Researcher, Marketplace Marketing Strategist, Creative Director, Image Generation Engineer, Product Fidelity & Compositor, and Elite Visual Auditor. Structural CI currently covers the first four specialist areas plus product truth validation. The next implementation focus is hardening Product Fidelity & Compositor with asset/export tests, then formalizing Visual Auditor report validation. Semantic evals and actual rendered-image reviews remain separate release requirements.
+All six specialist skills have adversarial eval suites and contract tests: Product Researcher, Marketplace Marketing Strategist, Creative Director, Image Generation Engineer, Product Fidelity & Compositor, and Elite Visual Auditor. The quality-report schema now enforces fail-closed release metadata: a report with hard failures cannot be marked PASS. Recent CI failures exposed exact wording/contract mismatches; a follow-up test correction has been committed and its latest run is pending. Semantic evals and actual rendered-image reviews remain separate release requirements.
 
 ## Repository map
 - `AGENTS.md`: global operating contract
