@@ -9,9 +9,7 @@
     "event_type",
     "timestamp",
     "actor",
-    "payload",
-    "previous_event_hash",
-    "event_hash"
+    "payload"
   ],
   "properties": {
     "event_id": {
