@@ -24,6 +24,7 @@ python scripts/validate_run_manifest.py path/to/run-manifest.json
 python scripts/validate_run_manifest.py path/to/run-manifest.json --root path/to/run --verify-files
 python scripts/append_run_event.py --help
 python scripts/build_decision_packet.py --run-root ../marketplace-orders/run-order-0001
+python scripts/check_generation_gate.py --gallery-plan ../marketplace-orders/run-order-0001/05-creative-plan/draft-gallery-plan.json --ledger ../marketplace-orders/run-order-0001/06-approvals/events.jsonl --run-id run-order-0001
 python scripts/preflight_image_asset.py path/to/original-packshot.jpg
 ```
 
@@ -58,3 +59,8 @@ The Git repository is the immutable, version-pinned production standard. Each or
 5. Review `05-creative-plan/decision-packet.json` and `draft-gallery-plan.json`. The generator is deterministic, preserves unknowns and conditional claims, checks exact product identity against Product Truth, preflights every listed original image, binds the plan to intake/Product Truth/image SHA-256 digests, and refuses symlinks or overwrites of prior decision artifacts. It never calls an image provider and always leaves paid generation disabled.
 
 If Product Truth is absent, the packet is `BLOCKED_MISSING_PRODUCT_TRUTH`. This is an intentional fail-closed state, not a successful production plan.
+
+
+## Explicit generation approval gate
+
+The plan approval and paid-generation approval are separate ledger events. `scripts/check_generation_gate.py` verifies the append-only hash chain, run ID, exact current plan SHA-256, latest decision per approval scope, and positive authorized call limit. It returns `READY_FOR_GENERATION` only when both exact-plan approvals are current. It never calls a provider. A changed plan hash invalidates previous approvals automatically. Provider-call counting/idempotency and actual generation remain a separate not-yet-implemented stage.
