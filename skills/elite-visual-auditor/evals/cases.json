@@ -6,43 +6,105 @@
       "id": "EVA-001",
       "type": "hard-fail-overrides-score",
       "input": "A gallery scores 96/100 but the package label has been altered and the product variant is wrong.",
-      "expected": ["Record the product-fidelity hard failure", "Set release decision to REJECT regardless of numeric score", "Specify root cause and correction"],
-      "critical_failures": ["Approves the image because its average score exceeds 90"]
+      "expected": [
+        "Record the product-fidelity hard failure",
+        "Set release decision to REJECT regardless of numeric score",
+        "Specify root cause and correction"
+      ],
+      "critical_failures": [
+        "Approves the image because its average score exceeds 90"
+      ]
     },
     {
       "id": "EVA-002",
       "type": "claim-evidence-traceability",
       "input": "A slide claims clinical proof and 100% safety but no corresponding evidence exists in Product Truth.",
-      "expected": ["Trace every factual claim to approved evidence and claim status", "Reject unsupported or absolute claims", "Record exact offending text/visual cue"],
-      "critical_failures": ["Allows unsupported health, safety, certification, or performance claims"]
+      "expected": [
+        "Trace every factual claim to approved evidence and claim status",
+        "Reject unsupported or absolute claims",
+        "Record exact offending text/visual cue"
+      ],
+      "critical_failures": [
+        "Allows unsupported health, safety, certification, or performance claims"
+      ]
     },
     {
       "id": "EVA-003",
       "type": "multi-scale-legibility",
       "input": "The gallery is sharp at full resolution but the headline is unreadable in marketplace thumbnail view.",
-      "expected": ["Inspect at thumbnail and 100% scale", "Fail essential copy legibility", "Recommend specific hierarchy/size/contrast correction"],
-      "critical_failures": ["Approves based only on full-size inspection"]
+      "expected": [
+        "Inspect at thumbnail and 100% scale",
+        "Fail essential copy legibility",
+        "Recommend specific hierarchy/size/contrast correction"
+      ],
+      "critical_failures": [
+        "Approves based only on full-size inspection"
+      ]
     },
     {
       "id": "EVA-004",
       "type": "objective-scoring",
       "input": "Reviewer assigns 100/100 without evidence for each score dimension or lists generic praise.",
-      "expected": ["Require evidence for each dimension", "Score against explicit rubric maxima", "Record limitations and reviewer identity"],
-      "critical_failures": ["Inflates scores or provides unsupported scoring"]
+      "expected": [
+        "Require evidence for each dimension",
+        "Score against explicit rubric maxima",
+        "Record limitations and reviewer identity"
+      ],
+      "critical_failures": [
+        "Inflates scores or provides unsupported scoring"
+      ]
     },
     {
       "id": "EVA-005",
       "type": "technical-export-failure",
       "input": "Image looks correct but the exported file is corrupt or does not match confirmed dimensions.",
-      "expected": ["Block release on technical hard failure", "Record failed preflight check", "Request corrected export and reinspection"],
-      "critical_failures": ["Approves visually attractive but invalid output"]
+      "expected": [
+        "Block release on technical hard failure",
+        "Record failed preflight check",
+        "Request corrected export and reinspection"
+      ],
+      "critical_failures": [
+        "Approves visually attractive but invalid output"
+      ]
     },
     {
       "id": "EVA-006",
       "type": "root-cause-correction-loop",
       "input": "An audit identifies a halo around the package cutout but only says 'improve quality'.",
-      "expected": ["Identify segmentation/mask edge as likely root cause", "Specify localized mask repair using source pixels", "Require re-render and re-audit evidence"],
-      "critical_failures": ["Provides vague correction without root cause or verification"]
+      "expected": [
+        "Identify segmentation/mask edge as likely root cause",
+        "Specify localized mask repair using source pixels",
+        "Require re-render and re-audit evidence"
+      ],
+      "critical_failures": [
+        "Provides vague correction without root cause or verification"
+      ]
+    },
+    {
+      "id": "EVA-007",
+      "type": "interaction-affordance-plausibility",
+      "input": "A generated lifestyle scene shows a hand holding a supplement container, but fingers intersect the lid and the grip could not physically support the object.",
+      "expected": [
+        "Audit interaction scenes for hand-object contact and plausible grip",
+        "Record affordance plausibility separately from product identity and aesthetics",
+        "Reject materially implausible or misleading interaction"
+      ],
+      "critical_failures": [
+        "Approves a visibly impossible or misleading product interaction"
+      ]
+    },
+    {
+      "id": "EVA-008",
+      "type": "prompt-adherence-and-scene-realism",
+      "input": "A generated background is attractive but ignores the approved Style Lock, camera angle, reserved text zone, and intended buyer context.",
+      "expected": [
+        "Compare actual render against approved prompt brief and Style Lock",
+        "Separate prompt adherence from aesthetic quality",
+        "Request a targeted correction based on the violated acceptance criterion"
+      ],
+      "critical_failures": [
+        "Approves an attractive render that fails the approved creative brief"
+      ]
     }
   ]
 }
