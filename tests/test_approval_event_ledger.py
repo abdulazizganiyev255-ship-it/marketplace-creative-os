@@ -77,6 +77,14 @@ class ApprovalEventLedgerTests(unittest.TestCase):
                 append_approval_event(path, event(), expected_plan_sha256=PLAN)
             self.assertEqual(path.read_bytes(), before)
 
+    def test_paid_generation_requires_explicit_spend_cap_and_currency(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = event()
+            bad["payload"].pop("authorized_spend")
+            bad["payload"].pop("currency")
+            with self.assertRaises(EventLogError):
+                append_approval_event(Path(tmp) / "events.jsonl", bad, expected_plan_sha256=PLAN)
+
     def test_rejects_zero_paid_call_authorization(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad = event()
