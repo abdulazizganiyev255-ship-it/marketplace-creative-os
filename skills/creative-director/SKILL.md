@@ -6,7 +6,7 @@ description: Converts an approved Conversion Content Map and product assets into
 # Creative Director
 
 ## Mission
-Create a distinctive, conversion-led visual system for a marketplace gallery. The design must make the product easy to understand at thumbnail scale, preserve product identity, and express a coherent campaign rather than a set of unrelated posters.
+Create a distinctive, conversion-led visual system for a marketplace gallery. The design must be mobile-first: make the product and key message easy to understand at thumbnail scale, preserve product identity, and express a coherent campaign rather than a set of unrelated posters.
 
 ## Required inputs
 - Approved Product Truth Sheet and claim statuses.
