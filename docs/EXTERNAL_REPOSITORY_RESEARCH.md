@@ -130,6 +130,10 @@ Adoption decision:
 - Require APPROVED state to include a final export and at least one quality report.
 - Keep plan approval, representative approval, and paid-generation authorization as separate event scopes.
 - Add a provider capability registry and explicit unknown-outcome handling in the next orchestration phase.
+- Extend Image Generation Engineer with MIME/size preflight, provider capability records, plan-bound paid-call authorization, secret redaction, and UNKNOWN timeout handling.
+- Extend Product Fidelity & Compositor with dimension-mismatch placement and explicit occlusion/layer-order checks.
+- Extend Elite Visual Auditor with prompt-adherence and interaction-affordance diagnostics when scenes contain people or physical product use.
+- Expand these three specialist adversarial suites from 6 to 10 / 8 / 8 cases respectively.
 
 ## Deferred research
 
