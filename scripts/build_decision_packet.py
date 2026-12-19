@@ -61,13 +61,24 @@ def _assert_run_root(run_root: Path) -> tuple[Path, dict[str, Any]]:
 
 
 def _safe_run_file(root: Path, relative: str) -> Path:
-    candidate = (root / relative).resolve(strict=True)
+    unresolved = root / relative
+    current = root
+    for part in Path(relative).parts:
+        if part in {"", "."}:
+            continue
+        if part == "..":
+            current = current.parent
+        else:
+            current = current / part
+        if current.is_symlink():
+            raise DecisionPacketError(f"symbolic-link input path is not accepted: {relative}")
+    candidate = unresolved.resolve(strict=True)
     try:
         candidate.relative_to(root)
     except ValueError as exc:
         raise DecisionPacketError(f"input path escapes run workspace: {relative}") from exc
-    if not candidate.is_file() or candidate.is_symlink():
-        raise DecisionPacketError(f"input must be a regular non-symlink file: {relative}")
+    if not candidate.is_file():
+        raise DecisionPacketError(f"input must be a regular file: {relative}")
     return candidate
 
 
@@ -158,7 +169,7 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
     truth_path = root / "03-product-truth" / "product-truth.json"
     truth = None
     truth_errors: list[str] = []
-    if truth_path.exists():
+    if truth_path.exists() or truth_path.is_symlink():
         truth_path = _safe_run_file(root, "03-product-truth/product-truth.json")
         truth = _load_json(truth_path)
         truth_errors = _schema_errors(truth, TRUTH_SCHEMA)
