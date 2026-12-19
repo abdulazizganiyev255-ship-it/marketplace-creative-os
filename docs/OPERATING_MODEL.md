@@ -57,7 +57,7 @@ The first executable vertical slice is available:
 - Put the Product Truth Sheet at `03-product-truth/product-truth.json`.
 - Run `python scripts/build_decision_packet.py --run-root <external-run-directory>`.
 - Inspect `05-creative-plan/decision-packet.json` and `draft-gallery-plan.json`.
-- The tool blocks missing/invalid Product Truth, checks order/product identity, preserves unknown and conditional claims, binds the draft plan to input SHA-256 digests, refuses symlinked inputs and artifact overwrites, and never authorizes paid generation.
+- The tool blocks missing/invalid Product Truth, checks exact order/product identity, preflights all listed source images, preserves unknown and conditional claims, binds the draft plan to intake/Product Truth/image SHA-256 digests, refuses symlinked inputs and artifact overwrites, and never authorizes paid generation.
 
 ## Current implementation boundary
 
