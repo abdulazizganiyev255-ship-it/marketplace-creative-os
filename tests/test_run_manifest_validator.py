@@ -20,7 +20,8 @@ def valid_manifest():
         "artifacts": {
             "product_truth": {"path": "product-truth.json", "sha256": "a" * 64},
             "conversion_map": {"path": "conversion-map.json", "sha256": "b" * 64},
-            "style_lock": {"path": "style-lock.json", "sha256": "c" * 64}
+            "style_lock": {"path": "style-lock.json", "sha256": "c" * 64},
+                "gallery_plan": {"path": "gallery-plan.json", "sha256": "f" * 64}
         },
         "assets": [{
             "asset_id": "source-01", "role": "original_product",
@@ -29,8 +30,8 @@ def valid_manifest():
         }],
         "generation_runs": [],
         "approvals": [
-            {"approval_id": "approval-plan", "scope": "plan", "decision": "APPROVED", "recorded_at": "2026-12-19T10:01:00Z", "evidence": "Approved plan hash"},
-            {"approval_id": "approval-paid", "scope": "paid_generation", "decision": "APPROVED", "recorded_at": "2026-12-19T10:02:00Z", "evidence": "Authorized paid calls", "authorized_call_limit": 3, "authorized_spend": 2.0, "currency": "USD"}
+            {"approval_id": "approval-plan", "scope": "plan", "decision": "APPROVED", "recorded_at": "2026-12-19T10:01:00Z", "evidence": "Approved plan hash", "plan_sha256": "f" * 64},
+            {"approval_id": "approval-paid", "scope": "paid_generation", "decision": "APPROVED", "recorded_at": "2026-12-19T10:02:00Z", "evidence": "Authorized paid calls", "plan_sha256": "f" * 64, "authorized_call_limit": 3, "authorized_spend": 2.0, "currency": "USD"}
         ],
         "quality_reports": []
     }
