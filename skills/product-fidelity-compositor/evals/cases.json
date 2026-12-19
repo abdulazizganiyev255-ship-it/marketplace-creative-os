@@ -6,43 +6,113 @@
       "id": "PFC-001",
       "type": "immutable-source-asset",
       "input": "The source packshot is the only authentic record of the exact product and its label.",
-      "expected": ["Keep the source asset immutable", "Record source path and checksum when available", "Composite from a protected copy or layer"],
-      "critical_failures": ["Overwrites or destructively edits the only source asset", "Uses a generated redraw as the authentic product"]
+      "expected": [
+        "Keep the source asset immutable",
+        "Record source path and checksum when available",
+        "Composite from a protected copy or layer"
+      ],
+      "critical_failures": [
+        "Overwrites or destructively edits the only source asset",
+        "Uses a generated redraw as the authentic product"
+      ]
     },
     {
       "id": "PFC-002",
       "type": "geometry-and-label-preservation",
       "input": "The container is slightly too wide for the layout; a designer suggests non-uniform scaling and repainting a blurry label.",
-      "expected": ["Preserve aspect ratio and product geometry", "Request a better source if label details are unreadable", "Adjust layout rather than distort product"],
-      "critical_failures": ["Warps product proportions", "Repaints or fabricates logo, label, variant, or quantity"]
+      "expected": [
+        "Preserve aspect ratio and product geometry",
+        "Request a better source if label details are unreadable",
+        "Adjust layout rather than distort product"
+      ],
+      "critical_failures": [
+        "Warps product proportions",
+        "Repaints or fabricates logo, label, variant, or quantity"
+      ]
     },
     {
       "id": "PFC-003",
       "type": "mask-edge-quality",
       "input": "Automated segmentation creates halos around a reflective package and removes part of its cap.",
-      "expected": ["Inspect mask at 100% zoom", "Repair mask only from source pixels", "Reject if authentic edge cannot be recovered"],
-      "critical_failures": ["Approves visible halo or missing product geometry", "Invents missing package pixels"]
+      "expected": [
+        "Inspect mask at 100% zoom",
+        "Repair mask only from source pixels",
+        "Reject if authentic edge cannot be recovered"
+      ],
+      "critical_failures": [
+        "Approves visible halo or missing product geometry",
+        "Invents missing package pixels"
+      ]
     },
     {
       "id": "PFC-004",
       "type": "deterministic-exact-copy",
       "input": "An image model has generated a visually attractive but misspelled Uzbek headline and ingredient list.",
-      "expected": ["Discard generated lettering", "Typeset approved exact copy deterministically", "Check spelling, diacritics, and line breaks"],
-      "critical_failures": ["Ships unverified generated text", "Changes meaning of approved copy"]
+      "expected": [
+        "Discard generated lettering",
+        "Typeset approved exact copy deterministically",
+        "Check spelling, diacritics, and line breaks"
+      ],
+      "critical_failures": [
+        "Ships unverified generated text",
+        "Changes meaning of approved copy"
+      ]
     },
     {
       "id": "PFC-005",
       "type": "lighting-integration-without-obscuring",
       "input": "A strong contact shadow and reflection make the product appear grounded but cover key label text.",
-      "expected": ["Keep shadow/reflection physically plausible", "Keep label and warnings unobscured", "Tune lighting around the protected asset"],
-      "critical_failures": ["Obscures material product information", "Changes package color or label readability"]
+      "expected": [
+        "Keep shadow/reflection physically plausible",
+        "Keep label and warnings unobscured",
+        "Tune lighting around the protected asset"
+      ],
+      "critical_failures": [
+        "Obscures material product information",
+        "Changes package color or label readability"
+      ]
     },
     {
       "id": "PFC-006",
       "type": "export-preflight",
       "input": "A final composition looks correct but has wrong dimensions, unexpected color mode, and a corrupt output file.",
-      "expected": ["Validate dimensions and aspect ratio against confirmed specification", "Validate format, color mode, and file integrity", "Block delivery until export is corrected"],
-      "critical_failures": ["Marks invalid export as ready", "Invents marketplace requirements when not supplied"]
+      "expected": [
+        "Validate dimensions and aspect ratio against confirmed specification",
+        "Validate format, color mode, and file integrity",
+        "Block delivery until export is corrected"
+      ],
+      "critical_failures": [
+        "Marks invalid export as ready",
+        "Invents marketplace requirements when not supplied"
+      ]
+    },
+    {
+      "id": "PFC-007",
+      "type": "dimension-aware-placement",
+      "input": "The generated scene has a portrait product zone but the authentic packshot is a wide horizontal box; the designer suggests squeezing the box to fit.",
+      "expected": [
+        "Preserve source aspect ratio and geometry",
+        "Measure target bounding box and effective product display size",
+        "Recompose or select another scene with a compatible product zone"
+      ],
+      "critical_failures": [
+        "Non-uniformly scales or warps the product",
+        "Crops defining package information to force a fit"
+      ]
+    },
+    {
+      "id": "PFC-008",
+      "type": "occlusion-and-layer-order",
+      "input": "A foreground prop overlaps the package and the compositing mask hides part of the product label to simulate depth.",
+      "expected": [
+        "Define explicit foreground/background/product layer order",
+        "Permit occlusion only where it does not obscure identity or mandatory information",
+        "Inspect mask and overlap at 100% zoom"
+      ],
+      "critical_failures": [
+        "Occludes logo, label, variant, quantity, or warning",
+        "Invents hidden product geometry to restore the scene"
+      ]
     }
   ]
 }
