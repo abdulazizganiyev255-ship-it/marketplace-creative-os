@@ -1,11 +1,10 @@
 # Implementation Plan
 
 ## Current release state
-- Product Researcher, Marketplace Marketing Strategist, Creative Director: skill contracts, adversarial eval suites, and structural tests are present.
-- Image Generation Engineer: six adversarial eval cases, structural contract tests, and hardened provider-neutral production contract are present.
-- Product Fidelity & Compositor: six adversarial eval cases, structural contract tests, hardened fidelity contract, and source/export release requirements are present.
-- Elite Visual Auditor: six adversarial eval cases, contract tests, hardened audit protocol, and fail-closed quality-report schema are now present.
-- Semantic LLM evaluations and actual image-render QA are not yet certified. Green structural CI is necessary, not sufficient.
+- Six specialist skills have adversarial eval cases and structural contracts: Product Researcher, Marketplace Marketing Strategist, Creative Director, Image Generation Engineer, Product Fidelity & Compositor, and Elite Visual Auditor.
+- Run Manifest v1.0 schema and lifecycle specification are implemented.
+- External repository research is recorded with license checks and explicit adopt/adapt/reject decisions.
+- Semantic LLM evaluations and actual image-render QA are not yet certified. Structural CI is necessary, not sufficient.
 
 ## Phase 0 — Foundation
 - Design and operating specifications
@@ -38,38 +37,52 @@ Acceptance: coherent visual system, meaningful composition variation, product fi
 - Product/scene/text separation
 - Provider capability and provenance manifest
 - Controlled one-variable iteration and candidate inspection
-Acceptance: six adversarial cases pass semantic review; no fabricated provider controls; no candidate approved without actual render inspection.
+Acceptance: semantic cases pass review; no fabricated provider controls; no candidate approved without actual render inspection.
 
 ## Phase 5 — Product Fidelity & Compositor
 - Immutable source asset and checksum record
 - Resolution, crop, transparency, geometry, and mask preflight
 - Protected product layer and deterministic typography
 - Lighting integration without obscuring package information
-- Confirmed-spec export validation (dimensions, format, color mode, file integrity)
+- Confirmed-spec export validation
 Acceptance: no product geometry/label alteration, no fabricated pixels, exact copy verified, source-to-final comparison inspected.
 
 ## Phase 6 — Elite Visual Auditor
 - Evidence-linked factual, product, visual, copy, and technical checks
 - Weighted scorecard with non-compensating hard fails
 - Root-cause correction report and release decision
-Acceptance: each slide reviewed at thumbnail and 100% scale; hard fails block regardless of average score; PASS report requires >=90 and zero hard failures.
+Acceptance: each slide reviewed at thumbnail and 100% scale; hard fails block regardless of average score.
 
-## Phase 7 — Orchestration
-- Versioned run manifest and artifact registry
-- Pipeline CLI with fail-closed gates
-- Regression tests and CI artifact reports
-Acceptance: reproducible workflow; incomplete inputs or failed gates stop release.
+## Phase 7 — Run Manifest & Artifact Registry
+- Strict schema for source facts, approved content, style, assets, generation calls, approvals, and QA reports
+- SHA-256 provenance and derivative lineage
+- Approval events scoped to plan, representative, gallery, release, and paid calls
+- Fail-closed state semantics
+Acceptance: invalid hashes, missing required artifacts, and APPROVED without final export/QA report are rejected.
+
+## Phase 8 — Asset Validation & Pipeline CLI
+- Image byte/MIME/dimension/alpha checks and checksum utility
+- Export validation against confirmed Uzum requirements only
+- Provider capability registry and explicit unknown-outcome handling
+- CLI with guarded state transitions and resumable run records
+Acceptance: deterministic local tests; failed/missing gates prevent forward transition; ambiguous paid call is not retried automatically.
+
+## Phase 9 — Semantic Evaluation & Pilot
+- Run all six skill eval suites against skill and no-skill baseline
+- Calibrate image QA against licensed, representative source packshots
+- Run one end-to-end product pilot with human approval at representative and final release gates
+Acceptance: semantic score mean >=90, no case <85, zero critical failures; human review passes actual renders.
 
 ## Next execution sequence
-1. Verify current CI across compositor and auditor changes; fix any contract mismatch from exact failure logs.
-2. Add a deterministic Product Truth / Conversion Map / Style Lock / asset-manifest run bundle contract.
-3. Implement source asset checksum and image export preflight utilities with dependency and format tests.
-4. Build pipeline CLI with explicit state transitions: BLOCKED → READY_FOR_GENERATION → READY_FOR_COMPOSITING → READY_FOR_AUDIT → APPROVED or REJECTED.
-5. Execute semantic evals and human review for all six specialist skills.
-6. Run the first real product pilot only after original packshots, verified listing facts, and approved copy are supplied.
+1. Verify current CI for the new Run Manifest schema and contract tests.
+2. Add a valid synthetic manifest fixture and a schema validation CLI.
+3. Implement SHA-256 asset inventory and image preflight utilities with format/size tests.
+4. Add provider capability declarations and idempotency/UNKNOWN state handling.
+5. Implement the state-transition CLI and end-to-end orchestration tests.
+6. Execute semantic evals and a real product pilot only after licensed original packshots and verified product evidence are supplied.
 
 ## Priority
-P0 truth/evidence and fail-closed quality gates. P1 marketing and art direction. P2 protected compositing and deterministic text. P3 provider adapters and automation. P4 batch workflow/UI.
+P0 truth/evidence and fail-closed gates. P1 product/marketing/design skill quality. P2 asset fidelity and deterministic composition. P3 traceability and safe orchestration. P4 provider adapters and batch automation.
 
 ## Non-goals for v1
 No autonomous Uzum publishing, no guaranteed sales lift, no automatic authenticity certification, no custom model training, and no unreviewed one-click gallery publishing.
