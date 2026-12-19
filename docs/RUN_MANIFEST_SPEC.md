@@ -10,7 +10,7 @@ The manifest stores references and provenance; it does not duplicate large image
 - `conversion_map`: buyer-question and claim-evidence narrative.
 - `style_lock`: Creative Director's versioned visual system.
 - `gallery_plan`: frozen gallery task plan; its SHA-256 digest binds approvals to the exact plan version.
-- `assets`: original product source, references, generated scenes, working composites, final exports, and audit evidence.
+- `assets`: original product source, references, generated scenes, working composites, final exports, and audit evidence. Image assets may carry a structured `preflight` record containing decoder-confirmed format, dimensions, EXIF orientation, alpha state, byte size, and SHA-256.
 - `generation_runs`: provider/model, prompt digest, input asset IDs, status, output IDs, cost when known, request ID and timestamps.
 - `approvals`: append-only approval events with scope and evidence.
 - `quality_reports`: report references supporting the release decision.
@@ -26,7 +26,7 @@ The manifest stores references and provenance; it does not duplicate large image
 State transitions are monotonic within a run except an explicit revision creates a new run or a new versioned artifact. Do not overwrite prior approvals or assets. A changed plan invalidates approval for the old plan hash.
 
 ## Integrity invariants
-1. Every run ready for generation contains an immutable original product asset with a SHA-256 digest.
+1. Every run ready for generation contains an immutable original product asset with a SHA-256 digest. When an asset has a `preflight` record, its hash, byte size, MIME type, and dimensions must agree with the asset record; `--verify-files` re-decodes the source and compares all recorded image metadata against the actual bytes.
 2. Plan and paid-generation approvals include the exact gallery-plan SHA-256; paid authorization includes a positive call limit.
 3. Every derivative records its parent asset IDs.
 4. Prompt text and negative constraints are versioned by digest.
@@ -34,6 +34,8 @@ State transitions are monotonic within a run except an explicit revision creates
 6. Cost can be null only when genuinely unavailable; never fabricate an estimate as an actual charge.
 7. APPROVED requires a final export, QA report, and explicit release approval; a high score cannot override a hard failure.
 8. The manifest schema does not encode marketplace dimensions until current Uzum requirements have been independently verified.
+
+Legacy v1.0 assets without a `preflight` object remain schema-compatible. New original image intake should persist the output fields from `preflight_image_asset.py` under `assets[].preflight`. A changed source image requires a new asset identity and updated approval/review workflow; do not silently refresh the recorded hash.
 
 ## Path conventions
 Use stable, relative, project-root paths. Suggested layout:
