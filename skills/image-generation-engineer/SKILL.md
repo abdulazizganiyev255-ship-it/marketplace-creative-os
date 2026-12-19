@@ -25,7 +25,20 @@ Missing critical inputs are blockers. Do not invent target specifications or sil
 - Identify protected product, logo, label, exact copy, and warning elements.
 - Separate scene-generation requirements from deterministic compositing requirements.
 - Confirm the output canvas and available provider capabilities.
+- Inspect reference bytes, actual MIME type, file size, dimensions, and decode integrity before upload; do not trust the extension alone.
+- Preserve original references. If a provider limit requires resizing or conversion, create a derived copy, record its checksum and transformation, and keep the source untouched.
 - Reject prompts that request unsupported certification, medical, laboratory, or performance proof.
+
+### 1A. Provider capability registry
+Before calling a provider, consult a versioned capability record based on current official provider documentation. Record support or explicit non-support for:
+- Text-to-image vs image-to-image/edit endpoint.
+- Reference image count, accepted MIME types, byte/dimension limits, and input-fidelity controls.
+- Output dimensions/aspect-ratio controls.
+- Negative prompt support (separate parameter vs prompt text only).
+- Seeds, masks, inpainting, and other exposed controls.
+- Request IDs, idempotency guarantees, retryable errors, and pricing/cost reporting.
+
+Never infer that one model family supports a control because another does. If a capability is undocumented or unknown, mark it UNKNOWN and do not send speculative parameters.
 
 ### 2. Asset separation
 - Prefer generating a clean background/scene with a reserved product zone.
@@ -55,18 +68,35 @@ Before adapter-specific execution, retain a provider-neutral prompt. Record:
 - Seed, dimensions, aspect ratio, guidance, reference strength, and other settings only when the provider exposes them.
 - Run/request identifier and timestamp when available.
 - Selected output asset identifier.
+- Reference asset MIME type, byte size, dimensions, and SHA-256.
+- Actual cost when returned, estimated cost when explicitly labeled as an estimate, or UNAVAILABLE; never conflate these.
 - Known provider limitations and unavailable controls.
 
-Never invent unavailable settings. Never claim deterministic reproducibility when the provider does not expose the required controls. Distinguish repeatable inputs from deterministic output.
+Never invent unavailable settings. Never echo API keys or place credentials in prompts, manifests, stdout, screenshots, or logs. Redact authorization headers and sensitive request fields. Never claim deterministic reproducibility when the provider does not expose the required controls. Distinguish repeatable inputs from deterministic output.
 
-### 5. Controlled iteration
+### 5. Approval and paid-call budget
+- A plan approval is not automatically permission to spend money.
+- Before a paid call, require a recorded authorization tied to the frozen gallery-plan SHA-256, including an explicit positive call limit and spend ceiling when known.
+- Track each generation ID, attempt number, provider request ID, and remaining authorized call budget.
+- Never exceed the approved call count or spend ceiling. Do not invent actual charges from estimates.
+- Generate one representative asset first; continue the remaining gallery only after explicit representative approval when the workflow requires it.
+
+### 6. Request lifecycle and retry safety
+- Persist a generation ID and PENDING state before submitting a request.
+- On confirmed success, record provider request ID, output asset IDs, timestamps, and actual cost if available.
+- On a definitive provider rejection, record FAILED with the response class and sanitized diagnostic.
+- On timeout or connection loss after submission where provider outcome is unknown, record UNKNOWN and block duplicate submission.
+- Retry only when the error is documented as retryable and replay is safe under provider-documented idempotency behavior; every retry consumes the authorized call budget.
+- Never assume an HTTP timeout means the provider did not process or bill the request.
+
+### 7. Controlled iteration
 - Establish one baseline prompt.
 - Change one major variable per iteration (for example camera angle OR lighting OR material, not all at once).
 - Keep a short change log and state the hypothesis for each variant.
 - Generate only the number of variants needed to resolve a real design uncertainty.
 - Compare actual rendered outputs against the slide acceptance criteria; do not select from prompt descriptions alone.
 
-### 6. Scene inspection
+### 8. Scene inspection
 Inspect every candidate at full size and thumbnail scale for:
 - Accidental text, logos, watermarks, and pseudo-labels.
 - Distorted or malformed props and geometry.
@@ -77,7 +107,7 @@ Inspect every candidate at full size and thumbnail scale for:
 
 Reject defective candidates or regenerate them. Record the reason.
 
-### 7. Handoff
+### 9. Handoff
 Pass the selected scene to Product Fidelity & Compositor with:
 - Scene asset and dimensions.
 - Prompt and negative prompt.
