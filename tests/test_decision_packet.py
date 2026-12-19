@@ -212,7 +212,7 @@ class DecisionPacketTests(unittest.TestCase):
         context = json.loads(context_path.read_text(encoding="utf-8"))
         context["repository_revision"] = "f" * 40
         context_path.write_text(json.dumps(context), encoding="utf-8")
-        with self.assertRaisesRegex(DecisionPacketError, "not available"):
+        with self.assertRaisesRegex(DecisionPacketError, "not an available commit"):
             build_decision_packet(self.run_root)
 
     def test_intake_run_id_must_match_workspace_context(self):
