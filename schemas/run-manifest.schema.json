@@ -97,11 +97,34 @@
   },
   "allOf": [
     {
+      "if": {"properties": {"status": {"const": "READY_FOR_GENERATION"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "approvals": {
+            "allOf": [
+              {"contains": {"properties": {"scope": {"const": "plan"}, "decision": {"const": "APPROVED"}}, "required": ["scope", "decision"]}},
+              {"contains": {"properties": {"scope": {"const": "paid_generation"}, "decision": {"const": "APPROVED"}}, "required": ["scope", "decision"]}}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "READY_FOR_COMPOSITING"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "generation_runs": {"contains": {"properties": {"status": {"const": "SUCCEEDED"}}, "required": ["status"]}},
+          "approvals": {"contains": {"properties": {"scope": {"const": "representative"}, "decision": {"const": "APPROVED"}}, "required": ["scope", "decision"]}}
+        }
+      }
+    },
+    {
       "if": {"properties": {"status": {"const": "APPROVED"}}, "required": ["status"]},
       "then": {
         "properties": {
           "quality_reports": {"minItems": 1},
-          "assets": {"contains": {"properties": {"role": {"const": "final_export"}}, "required": ["role"]}}
+          "assets": {"contains": {"properties": {"role": {"const": "final_export"}}, "required": ["role"]}},
+          "approvals": {"contains": {"properties": {"scope": {"const": "release"}, "decision": {"const": "APPROVED"}}, "required": ["scope", "decision"]}}
         }
       }
     },
