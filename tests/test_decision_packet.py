@@ -207,6 +207,14 @@ class DecisionPacketTests(unittest.TestCase):
         with self.assertRaisesRegex(DecisionPacketError, "invalid order intake"):
             build_decision_packet(self.run_root)
 
+    def test_invalid_or_unavailable_run_context_revision_is_rejected(self):
+        context_path = self.run_root / "run-context.json"
+        context = json.loads(context_path.read_text(encoding="utf-8"))
+        context["repository_revision"] = "f" * 40
+        context_path.write_text(json.dumps(context), encoding="utf-8")
+        with self.assertRaisesRegex(DecisionPacketError, "not available"):
+            build_decision_packet(self.run_root)
+
     def test_intake_run_id_must_match_workspace_context(self):
         self.intake["run_id"] = "run-another-order"
         self.write_intake()
