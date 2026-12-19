@@ -69,6 +69,19 @@ class StartOrderTests(unittest.TestCase):
         self.assertEqual(packet["evidence_status"]["source_asset_preflight"][0]["validation"], "PASS")
         self.assertFalse(packet["approval_gate"]["generation_allowed"])
 
+    def test_rejects_case_insensitive_source_filename_collisions(self):
+        first_dir = self.base / "first"
+        second_dir = self.base / "second"
+        first_dir.mkdir()
+        second_dir.mkdir()
+        first = first_dir / "Packshot.png"
+        second = second_dir / "packshot.png"
+        Image.new("RGB", (256, 256), "white").save(first, format="PNG")
+        Image.new("RGB", (256, 256), "black").save(second, format="PNG")
+        with self.assertRaisesRegex(OrderStartError, "case-insensitive"):
+            start_order(self.request_path, self.base / "orders", self.request["run_id"], REVISION, source_assets=[first, second])
+        self.assertFalse((self.base / "orders").exists())
+
     def test_rejects_identity_mismatch_before_creating_workspace(self):
         self.request["product"]["variant"] = "Wrong variant"
         self.write_request()
