@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from validate_run_manifest import validate_manifest
+from preflight_image_asset import inspect_image
+from PIL import Image
 
 
 def valid_manifest():
@@ -65,6 +67,43 @@ class RunManifestValidatorTests(unittest.TestCase):
         errors = validate_manifest(data)
         self.assertTrue(any("duplicate asset_id" in e for e in errors))
         self.assertTrue(any("unknown derived_from asset_id" in e for e in errors))
+
+    def test_preflight_record_must_match_manifest_asset_metadata(self):
+        data = valid_manifest()
+        data["assets"][0]["preflight"] = {
+            "validation": "PASS", "mime_type": "image/png", "format": "PNG",
+            "byte_size": 4, "sha256": "d" * 64, "width": 256, "height": 256,
+            "raw_width": 256, "raw_height": 256, "exif_orientation": 1, "has_alpha": False
+        }
+        self.assertEqual(validate_manifest(data), [])
+        data["assets"][0]["preflight"]["sha256"] = "e" * 64
+        self.assertTrue(any("preflight sha256 mismatch" in e for e in validate_manifest(data)))
+
+    def test_verify_files_rechecks_preflight_hash_and_decoded_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            image_path = root / "source.png"
+            Image.new("RGB", (256, 256), "white").save(image_path, format="PNG")
+            result = inspect_image(image_path)
+            data = valid_manifest()
+            asset = data["assets"][0]
+            asset.update({
+                "path": "source.png", "sha256": result["sha256"],
+                "media_type": result["mime_type"], "bytes": result["byte_size"],
+                "width": result["width"], "height": result["height"],
+                "preflight": {key: result[key] for key in (
+                    "validation", "mime_type", "format", "byte_size", "sha256",
+                    "width", "height", "raw_width", "raw_height",
+                    "exif_orientation", "has_alpha"
+                )}
+            })
+            self.assertEqual(validate_manifest(data, root=root, verify_files=True), [])
+            Image.new("RGB", (300, 256), "black").save(image_path, format="PNG")
+            errors = validate_manifest(data, root=root, verify_files=True)
+            self.assertTrue(any("mismatch" in error or "preflight" in error for error in errors))
+
+    def test_legacy_assets_without_preflight_remain_compatible(self):
+        self.assertEqual(validate_manifest(valid_manifest()), [])
 
     def test_verify_files_checks_real_sha256_and_blocks_path_escape(self):
         with tempfile.TemporaryDirectory() as tmp:
