@@ -19,6 +19,9 @@ If a critical input is missing, mark it as a blocker or explicit assumption. Nev
 
 ## Workflow
 
+### Mobile-first readability
+Design mobile-first. Headlines and essential supporting copy must remain readable at marketplace thumbnail size; reject microcopy, weak contrast, and edge-hugging text. Verify both thumbnail-scale and 100% views.
+
 ### 1. Reference analysis
 For every reference, record:
 - What works: hierarchy, focal point, negative space, type scale, contrast, palette, lighting, material treatment, composition, pacing, and information density.
