@@ -95,5 +95,33 @@ class ImageAssetPreflightTests(unittest.TestCase):
                 inspect_image(link)
 
 
+    def test_accepts_jpeg(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.make_image(Path(tmp) / "packshot.jpg", "JPEG")
+            result = inspect_image(path)
+            self.assertEqual(result["mime_type"], "image/jpeg")
+            self.assertEqual(result["format"], "JPEG")
+
+    def test_reports_exif_oriented_dimensions_without_rewriting_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rotated.jpg"
+            image = Image.new("RGB", (512, 768), (30, 40, 50))
+            exif = Image.Exif()
+            exif[274] = 6
+            image.save(path, format="JPEG", exif=exif)
+            before = path.read_bytes()
+            result = inspect_image(path)
+            self.assertEqual((result["raw_width"], result["raw_height"]), (512, 768))
+            self.assertEqual((result["width"], result["height"]), (768, 512))
+            self.assertEqual(result["exif_orientation"], 6)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_rejects_non_positive_limits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.make_image(Path(tmp) / "packshot.png")
+            with self.assertRaises(ImagePreflightError):
+                inspect_image(path, max_bytes=0)
+
+
 if __name__ == "__main__":
     unittest.main()
