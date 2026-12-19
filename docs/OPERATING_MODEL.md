@@ -34,7 +34,7 @@ The assistant must return a decision packet before generation:
 - expected number of paid calls and cost status (known / estimate / unavailable);
 - exact approval scope and frozen plan digest.
 
-The assistant must wait for an explicit approval. Silence, ambiguous wording, or approval of an earlier plan is not authorization. Any plan change invalidates prior plan-bound approvals.
+The assistant must wait for an explicit approval. Silence, ambiguous wording, or approval of an earlier plan is not authorization. Any plan change invalidates prior plan-bound approvals. Plan approval and paid-generation authorization are distinct ledger events; `scripts/check_generation_gate.py` verifies both against the exact current plan digest before the system may transition to generation-ready. The gate does not call a provider.
 
 ## Workspace initialization
 
@@ -58,6 +58,19 @@ The first executable vertical slice is available:
 - Run `python scripts/build_decision_packet.py --run-root <external-run-directory>`.
 - Inspect `05-creative-plan/decision-packet.json` and `draft-gallery-plan.json`.
 - The tool blocks missing/invalid Product Truth, checks exact order/product identity, preflights all listed source images, preserves unknown and conditional claims, binds the draft plan to intake/Product Truth/image SHA-256 digests, refuses symlinked inputs and artifact overwrites, and never authorizes paid generation.
+
+## Approval gate command
+
+After the user reviews the draft plan, record a `plan` approval and a separate `paid_generation` approval with `scripts/append_run_event.py`. Both events must bind to the exact same plan file. Check the gate with:
+
+```bash
+python scripts/check_generation_gate.py \\
+  --gallery-plan <run>/05-creative-plan/draft-gallery-plan.json \\
+  --ledger <run>/06-approvals/events.jsonl \\
+  --run-id <run-id>
+```
+
+Only the result `READY_FOR_GENERATION` with a positive call limit opens the logical gate. This is not yet a provider executor or a hard OS-level enforcement boundary; provider adapters must call this gate before any paid request.
 
 ## Current implementation boundary
 
