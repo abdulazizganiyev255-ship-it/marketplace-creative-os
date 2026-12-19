@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import sys
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -28,8 +29,14 @@ def evaluate_generation_gate(
     schema_path: Path | None = None,
 ) -> dict[str, Any]:
     try:
+        if stat.S_ISLNK(gallery_plan.lstat().st_mode):
+            raise GenerationGateError("gallery plan must not be a symbolic link")
+        if not stat.S_ISREG(gallery_plan.lstat().st_mode):
+            raise GenerationGateError("gallery plan must be a regular file")
         plan_bytes = gallery_plan.read_bytes()
         plan = json.loads(plan_bytes)
+    except GenerationGateError:
+        raise
     except (OSError, json.JSONDecodeError) as exc:
         raise GenerationGateError(f"cannot read frozen gallery plan: {exc}") from exc
     if not isinstance(plan, dict):
@@ -42,8 +49,13 @@ def evaluate_generation_gate(
     try:
         schema = json.loads(schema_file.read_text(encoding="utf-8"))
         validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        if ledger_path.is_symlink():
+            raise GenerationGateError("approval ledger must not be a symbolic link")
         _read_existing(ledger_path, validator, expected_run_id)
-        rows = [json.loads(line) for line in ledger_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        rows = (
+            [json.loads(line) for line in ledger_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+            if ledger_path.exists() else []
+        )
     except (OSError, json.JSONDecodeError, EventLogError, ValueError) as exc:
         raise GenerationGateError(f"approval ledger failed integrity validation: {exc}") from exc
 
