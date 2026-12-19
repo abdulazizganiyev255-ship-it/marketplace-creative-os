@@ -135,12 +135,13 @@ def main() -> int:
             "scope": args.scope,
             "decision": args.decision,
             "plan_sha256": args.plan_sha256,
-            "authorized_call_limit": args.authorized_call_limit,
             "authorized_spend": args.authorized_spend,
             "currency": args.currency,
             "evidence": args.evidence
         }
     }
+    if args.authorized_call_limit is not None:
+        event["payload"]["authorized_call_limit"] = args.authorized_call_limit
     try:
         append_approval_event(args.ledger, event, args.plan_sha256, args.schema)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
