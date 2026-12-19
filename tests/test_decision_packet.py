@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 import tempfile
@@ -57,9 +58,8 @@ class DecisionPacketTests(unittest.TestCase):
         self.assertFalse(packet["approval_gate"]["generation_allowed"])
         self.assertEqual(packet["approval_gate"]["authorized_call_limit"], 0)
         self.assertEqual(plan["slot_count"], 5)
-        self.assertEqual(packet["draft_gallery_plan_sha256"], __import__("hashlib").sha256(
-            __import__("json").dumps(plan, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        ).hexdigest())
+        expected_plan_bytes = (json.dumps(plan, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+        self.assertEqual(packet["draft_gallery_plan_sha256"], hashlib.sha256(expected_plan_bytes).hexdigest())
 
     def test_product_truth_generates_evidence_bounded_packet(self):
         self.add_truth()
@@ -144,6 +144,10 @@ class DecisionPacketTests(unittest.TestCase):
         saved_plan = json.loads(plan_path.read_text(encoding="utf-8"))
         self.assertEqual(saved_packet["draft_gallery_plan_sha256"], packet["draft_gallery_plan_sha256"])
         self.assertEqual(saved_plan, plan)
+        self.assertEqual(packet["draft_gallery_plan_sha256"], hashlib.sha256(plan_path.read_bytes()).hexdigest())
+        self.assertEqual(packet["evidence_status"]["product_truth_sha256"], hashlib.sha256(
+            (self.run_root / "03-product-truth" / "product-truth.json").read_bytes()
+        ).hexdigest())
         self.assertEqual(set(ROOT.iterdir()), repository_entries_before)
 
     def test_invalid_intake_schema_is_rejected(self):
