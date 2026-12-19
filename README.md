@@ -53,8 +53,8 @@ The Git repository is the immutable, version-pinned production standard. Each or
 
 1. Create an isolated run outside this repository with `scripts/create_run_workspace.py` and pin the current Git commit.
 2. Save the strict order intake JSON as `01-intake/order-request.json` (contract: `schemas/order-intake.schema.json`).
-3. Save the validated Product Truth Sheet as `03-product-truth/product-truth.json`.
+3. Save the validated Product Truth Sheet as `03-product-truth/product-truth.json`. Put original JPEG/PNG/WebP files under `07-source-assets/` and list their run-relative paths in `source_asset_files`.
 4. Run `python scripts/build_decision_packet.py --run-root <external-run-directory>`.
-5. Review `05-creative-plan/decision-packet.json` and `draft-gallery-plan.json`. The generator is deterministic, preserves unknowns and conditional claims, checks product identity against Product Truth, binds the plan to source SHA-256 digests, and refuses to overwrite prior decision artifacts. It never calls an image provider and always leaves paid generation disabled.
+5. Review `05-creative-plan/decision-packet.json` and `draft-gallery-plan.json`. The generator is deterministic, preserves unknowns and conditional claims, checks exact product identity against Product Truth, preflights every listed original image, binds the plan to intake/Product Truth/image SHA-256 digests, and refuses symlinks or overwrites of prior decision artifacts. It never calls an image provider and always leaves paid generation disabled.
 
 If Product Truth is absent, the packet is `BLOCKED_MISSING_PRODUCT_TRUTH`. This is an intentional fail-closed state, not a successful production plan.
