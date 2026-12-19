@@ -75,7 +75,10 @@ def _safe_run_file(root: Path, relative: str) -> Path:
             current = current / part
         if current.is_symlink():
             raise DecisionPacketError(f"symbolic-link input path is not accepted: {relative}")
-    candidate = unresolved.resolve(strict=True)
+    try:
+        candidate = unresolved.resolve(strict=True)
+    except OSError as exc:
+        raise DecisionPacketError(f"input file is missing or unreadable: {relative}") from exc
     try:
         candidate.relative_to(root)
     except ValueError as exc:
@@ -306,7 +309,7 @@ def write_decision_packet(run_root: Path, packet: dict[str, Any], plan: dict[str
         for path, value in ((packet_path, packet), (plan_path, plan)):
             with path.open("x", encoding="utf-8") as stream:
                 created.append(path)
-                stream.write(json.dumps(value, ensure_ascii=False, indent=2) + "\\n")
+                stream.write(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
                 stream.flush()
                 os.fsync(stream.fileno())
     except Exception:
