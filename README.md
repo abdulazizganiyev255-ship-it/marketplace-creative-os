@@ -3,29 +3,31 @@
 A test-first, evidence-driven production system for accurate, conversion-oriented marketplace product galleries.
 
 ## Mission
-Turn verified product information and original assets into coherent marketplace galleries through research, marketing strategy, creative direction, image generation, product-preserving compositing, and quality assurance.
+Turn verified product information and original assets into coherent marketplace galleries through research, marketing strategy, creative direction, controlled scene generation, product-preserving compositing, and visual quality assurance.
 
-## Operating principles
+## Non-negotiable principles
 1. Product truth before creative claims.
 2. Original packaging is the visual source of truth.
 3. One image, one primary buyer question.
-4. AI creates scenes; deterministic compositing protects product identity and typography.
-5. Every claim is traceable; unknown facts stay unknown.
-6. Skills are test-first: evals → baseline → skill → regression.
-7. 90/100 minimum score; hard-fail defects always block approval.
+4. AI creates scenes; deterministic compositing protects product identity and exact typography.
+5. Every factual claim is traceable; unknowns remain unknown.
+6. Skills are test-first: adversarial cases → contract tests → skill implementation → regression.
+7. Structural CI is necessary but does not replace semantic LLM evaluation or human visual inspection.
+8. Hard-fail defects block release regardless of average score.
 
 ## Quick start
 ```bash
 python -m unittest discover -s tests -v
+python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-truth.json
 ```
 
-## Status
-Foundation v0.2. Product Researcher, Marketplace Marketing Strategist, and Creative Director contracts are implemented with adversarial eval suites and structural tests. The remaining three specialist skills are still pending. LLM semantic evals require model execution and human review; structural tests alone do not certify behavior.
+## Current status
+Core contracts exist for Product Researcher, Marketplace Marketing Strategist, Creative Director, Image Generation Engineer, Product Fidelity & Compositor, and Elite Visual Auditor. Structural CI currently covers the first four specialist areas plus product truth validation. The next implementation focus is hardening Product Fidelity & Compositor with asset/export tests, then formalizing Visual Auditor report validation. Semantic evals and actual rendered-image reviews remain separate release requirements.
 
 ## Repository map
 - `AGENTS.md`: global operating contract
-- `docs/`: design, workflow, implementation, quality gates, decisions
-- `skills/`: modular Agent Skills
+- `docs/`: design, workflow, implementation, decisions, evaluation gates
+- `skills/`: specialist agent skills and adversarial eval cases
 - `schemas/`: machine-readable contracts
 - `examples/`: product fixtures
 - `tests/`: local contract tests
