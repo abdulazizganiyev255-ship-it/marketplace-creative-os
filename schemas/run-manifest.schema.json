@@ -32,11 +32,12 @@
     },
     "artifacts": {
       "type": "object",
-      "required": ["product_truth", "conversion_map", "style_lock"],
+      "required": ["product_truth", "conversion_map", "style_lock", "gallery_plan"],
       "properties": {
         "product_truth": {"$ref": "#/$defs/artifact_ref"},
         "conversion_map": {"$ref": "#/$defs/artifact_ref"},
         "style_lock": {"$ref": "#/$defs/artifact_ref"},
+        "gallery_plan": {"$ref": "#/$defs/artifact_ref"},
         "design_briefs": {"type": "array", "items": {"$ref": "#/$defs/artifact_ref"}},
         "claim_evidence_map": {"$ref": "#/$defs/artifact_ref"}
       },
@@ -81,6 +82,7 @@
           "decision": {"enum": ["APPROVED", "CHANGES_REQUESTED", "REJECTED"]},
           "recorded_at": {"type": "string", "format": "date-time"},
           "evidence": {"type": "string", "minLength": 1},
+          "plan_sha256": {"$ref": "#/$defs/sha256"},
           "authorized_call_limit": {"type": "integer", "minimum": 0},
           "authorized_spend": {"type": ["number", "null"], "minimum": 0},
           "currency": {"type": ["string", "null"], "minLength": 3, "maxLength": 3}
@@ -100,10 +102,11 @@
       "if": {"properties": {"status": {"const": "READY_FOR_GENERATION"}}, "required": ["status"]},
       "then": {
         "properties": {
+          "assets": {"contains": {"properties": {"role": {"const": "original_product"}, "immutable": {"const": true}}, "required": ["role", "immutable"]}},
           "approvals": {
             "allOf": [
-              {"contains": {"properties": {"scope": {"const": "plan"}, "decision": {"const": "APPROVED"}}, "required": ["scope", "decision"]}},
-              {"contains": {"properties": {"scope": {"const": "paid_generation"}, "decision": {"const": "APPROVED"}}, "required": ["scope", "decision"]}}
+              {"contains": {"properties": {"scope": {"const": "plan"}, "decision": {"const": "APPROVED"}, "plan_sha256": {"$ref": "#/$defs/sha256"}}, "required": ["scope", "decision", "plan_sha256"]}},
+              {"contains": {"properties": {"scope": {"const": "paid_generation"}, "decision": {"const": "APPROVED"}, "plan_sha256": {"$ref": "#/$defs/sha256"}, "authorized_call_limit": {"minimum": 1}}, "required": ["scope", "decision", "plan_sha256", "authorized_call_limit"]}}
             ]
           }
         }
