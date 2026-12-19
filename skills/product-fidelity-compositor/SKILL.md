@@ -39,6 +39,7 @@ Inspect:
 If critical product details cannot be verified from the source, stop and request a better packshot. Do not invent missing pixels or repaint unclear label details.
 
 ### 2A. Dimension-aware placement
+Explicitly test for dimension mismatch between the original product and the reserved scene zone.
 - Measure the source product bounding box, aspect ratio, and effective resolution before choosing a scene.
 - Measure the reserved product zone in the scene and calculate the available display bounds without distorting the source.
 - If source and target aspect ratios conflict, recompose the scene, choose a compatible scene, or use a transparent/neutral zone; never squeeze the product to fit.
