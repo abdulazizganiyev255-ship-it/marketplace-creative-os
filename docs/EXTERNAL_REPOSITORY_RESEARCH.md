@@ -113,6 +113,38 @@ Adoption decision:
 - Keep scoring, masking, and editing as independently replaceable adapters.
 - Do not adopt its fine-tuned model weights or hardware-heavy inference path into v1 without a measured quality/cost advantage.
 
+### 8. nexscope-ai/Amazon-Skills
+URL: https://github.com/nexscope-ai/Amazon-Skills
+License: MIT (LICENSE inspected).
+Relevant material inspected: `amazon-product-photography/SKILL.md`.
+
+Useful patterns:
+- Separate main-image compliance from secondary-image persuasion.
+- Give each image one shopper decision/question.
+- Choose between DIY capture, AI generation, professional production, and hybrid production based on fidelity risk and budget.
+- Require brief, preview, and final approval gates.
+- Mark marketplace compliance NOT_ASSESSED when current official rules have not been verified.
+
+Adoption decision:
+- Add per-slide production-route selection to Creative Director.
+- Make platform compliance status explicit and block unsupported claims of compliance.
+- Do not import Amazon-specific requirements into Uzum.
+
+### 9. xianyu110/ecommerce-image-skills
+URL: https://github.com/xianyu110/ecommerce-image-skills
+License: MIT (LICENSE inspected).
+Relevant material inspected: `skills/ecommerce-listing-suite/SKILL.md`.
+
+Useful patterns:
+- Lock exact product identity attributes before prompt writing and carry them consistently into generation prompts.
+- Split specialized image tasks while coordinating them under one gallery plan.
+- Require a plan approval before generation and QA each output for identity, specification, text, and set consistency.
+
+Adoption decision:
+- Strengthen the identity lock as a shared, versioned input across Creative Director and Image Generation Engineer.
+- Keep specialist separation but centralize orchestration in the Run Manifest.
+- Do not adopt model names, model rankings, or platform pixel defaults without current official verification.
+
 ## Cross-repository conclusions
 
 1. The largest gap in the current Creative OS is not another prompt template; it is a durable run record that ties facts, copy, style, source assets, provider calls, approvals, and QA to immutable versions.
