@@ -11,7 +11,7 @@
 - Run Manifest validator checks schema, unique IDs, asset lineage, generation references, approval-plan digest consistency, safe relative paths, file sizes, and SHA-256 when file verification is enabled. Image assets with persisted preflight records are re-decoded and checked for hash, size, MIME, dimensions, format, EXIF, and alpha drift; symlinked path components are rejected.
 - Approval Event Ledger is implemented as append-only JSONL with local Gallery Plan hashing, schema validation, duplicate rejection, corruption fail-closed behavior, writer locking, and fsync.
 - Image Asset Preflight Engine is implemented for JPEG/PNG/WebP signature and extension agreement, full decode, size/pixel/dimension limits, alpha/EXIF metadata, SHA-256, symlink rejection, and stable single-snapshot source reads.
-- Latest verified baseline CI run #109: 56 tests passed; the new Run Manifest preflight integration is awaiting its own CI verification.
+- Latest verified CI run #116: 59 tests passed; Run Manifest image preflight integration and Olimp Product Truth fixture validation passed.
 - Semantic LLM evaluations and actual image-render QA are not yet certified.
 
 ## Phase 0 — Foundation
