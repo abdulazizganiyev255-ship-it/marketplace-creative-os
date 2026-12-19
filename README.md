@@ -23,7 +23,8 @@ python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-t
 python scripts/validate_run_manifest.py path/to/run-manifest.json
 python scripts/validate_run_manifest.py path/to/run-manifest.json --root path/to/run --verify-files
 python scripts/append_run_event.py --help
-python scripts/build_decision_packet.py --run-root ../marketplace-orders/run-order-0001
+python scripts/start_order.py --request examples/olimp-rocky-creatine/order-request.example.json --product-truth examples/olimp-rocky-creatine/product-truth.json --workspace-root ../marketplace-orders --run-id run-olimp-rocky-demo --repository-revision <GIT_COMMIT_SHA>
+python scripts/build_decision_packet.py --run-root ../marketplace-orders/run-olimp-rocky-demo
 python scripts/check_generation_gate.py --gallery-plan ../marketplace-orders/run-order-0001/05-creative-plan/draft-gallery-plan.json --ledger ../marketplace-orders/run-order-0001/06-approvals/events.jsonl --run-id run-order-0001
 python scripts/preflight_image_asset.py path/to/original-packshot.jpg
 ```
@@ -52,7 +53,7 @@ The Git repository is the immutable, version-pinned production standard. Each or
 
 ## Order decision packet (vertical slice)
 
-1. Create an isolated run outside this repository with `scripts/create_run_workspace.py` and pin the current Git commit.
+1. Start an isolated order with `scripts/start_order.py`; it validates and copies the submitted request, optional Product Truth, and source images into an external workspace, preserving original input bytes and checking copied image hashes. Pin the current Git commit.
 2. Copy `examples/olimp-rocky-creatine/order-request.example.json` or create a strict order intake JSON as `01-intake/order-request.json` (contract: `schemas/order-intake.schema.json`).
 3. Save the validated Product Truth Sheet as `03-product-truth/product-truth.json`. Put original JPEG/PNG/WebP files under `07-source-assets/` and list their run-relative paths in `source_asset_files`.
 4. Run `python scripts/build_decision_packet.py --run-root <external-run-directory>`.
