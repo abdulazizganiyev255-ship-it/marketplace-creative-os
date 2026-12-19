@@ -41,3 +41,8 @@ Latest verified CI run #116: 59 tests passed; Olimp Product Truth fixture valida
 - `examples/`: product fixtures
 - `scripts/`: deterministic validation utilities
 - `tests/`: local contract tests
+
+
+## Order execution isolation
+
+The Git repository is the immutable, version-pinned production standard. Each order is initialized in a separate workspace outside the repository with `scripts/create_run_workspace.py`; it records the exact repository commit and refuses repository-internal paths or run overwrites. Order-specific inputs, approvals, source assets, generated candidates, composites, QA evidence, exports, and logs stay in that external workspace. See [Operating Model](docs/OPERATING_MODEL.md). This initializer establishes isolation but is not yet a complete automated order orchestrator.
