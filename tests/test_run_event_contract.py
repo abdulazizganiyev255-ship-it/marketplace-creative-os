@@ -27,6 +27,9 @@ class RunEventContracts(unittest.TestCase):
         validator = Draft202012Validator(schema)
         self.assertTrue(list(validator.iter_errors(event)))
         event["payload"]["authorized_call_limit"] = 1
+        self.assertTrue(list(validator.iter_errors(event)), "spend ceiling and currency must still be required")
+        event["payload"]["authorized_spend"] = 15000
+        event["payload"]["currency"] = "UZS"
         self.assertEqual(list(validator.iter_errors(event)), [])
 
 
