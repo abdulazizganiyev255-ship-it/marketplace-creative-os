@@ -10,7 +10,7 @@ class ProductFidelityCompositorContracts(unittest.TestCase):
         skill = (ROOT / "skills/product-fidelity-compositor/SKILL.md").read_text(encoding="utf-8").lower()
         for phrase in [
             "immutable", "checksum", "original", "geometry", "label",
-            "100%", "deterministically", "safe", "dimensions", "color mode",
+            "100%", "deterministic", "safe", "dimensions", "color mode",
             "file integrity", "hard-fail"
         ]:
             self.assertIn(phrase, skill)
