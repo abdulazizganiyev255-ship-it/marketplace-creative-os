@@ -91,7 +91,9 @@ def _match_identity(order_product: dict[str, Any], truth_identity: dict[str, Any
     for order_key, truth_key in pairs:
         expected = order_product.get(order_key)
         actual = truth_identity.get(truth_key)
-        if expected and actual and str(expected).strip().casefold() != str(actual).strip().casefold():
+        if expected is not None and actual is None:
+            errors.append(f"Product Truth is missing intake identity field {order_key} ({truth_key})")
+        elif expected is not None and actual is not None and str(expected).strip().casefold() != str(actual).strip().casefold():
             errors.append(f"product identity mismatch: intake {order_key}={expected!r}, Product Truth {truth_key}={actual!r}")
     return errors
 
