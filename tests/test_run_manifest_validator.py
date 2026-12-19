@@ -84,6 +84,9 @@ class RunManifestValidatorTests(unittest.TestCase):
             data["artifacts"]["conversion_map"]["sha256"] = hashlib.sha256(b"map").hexdigest()
             data["artifacts"]["style_lock"]["sha256"] = hashlib.sha256(b"style").hexdigest()
             data["artifacts"]["gallery_plan"]["sha256"] = hashlib.sha256(b"plan").hexdigest()
+            for approval in data["approvals"]:
+                if approval["scope"] in {"plan", "paid_generation"}:
+                    approval["plan_sha256"] = data["artifacts"]["gallery_plan"]["sha256"]
             data["assets"][0].update({
                 "path": "assets/source.png",
                 "sha256": hashlib.sha256(b"real").hexdigest(),
