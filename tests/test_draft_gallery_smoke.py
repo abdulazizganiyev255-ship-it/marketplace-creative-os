@@ -2,11 +2,14 @@ import hashlib
 import json
 import tempfile
 import unittest
+import sys
 from pathlib import Path
 
 from PIL import Image
 
-from scripts.render_draft_gallery import GalleryRenderError, render_draft_gallery
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from render_draft_gallery import GalleryRenderError, render_draft_gallery
 
 
 class DraftGallerySmokeTest(unittest.TestCase):
@@ -53,7 +56,7 @@ class DraftGallerySmokeTest(unittest.TestCase):
 
             # Patch only the pinned-revision check boundary; all renderer I/O and image paths remain real.
             from unittest.mock import patch
-            with patch("scripts.build_decision_packet.subprocess.run") as git_check:
+            with patch("build_decision_packet.subprocess.run") as git_check:
                 git_check.return_value.returncode = 0
                 git_check.return_value.stdout = "commit\n"
                 manifest = render_draft_gallery(root)
