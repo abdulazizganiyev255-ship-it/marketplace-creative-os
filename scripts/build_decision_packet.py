@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -63,8 +64,21 @@ def _assert_run_root(run_root: Path) -> tuple[Path, dict[str, Any]]:
         raise DecisionPacketError("run context does not explicitly prohibit repository mutation")
     if not re.fullmatch(r"run-[A-Za-z0-9][A-Za-z0-9._-]{0,79}", str(context.get("run_id", ""))):
         raise DecisionPacketError("run context has an invalid run_id")
-    if not re.fullmatch(r"(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})", str(context.get("repository_revision", ""))):
+    revision = str(context.get("repository_revision", ""))
+    if not re.fullmatch(r"(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})", revision):
         raise DecisionPacketError("run context is missing a valid pinned repository revision")
+    try:
+        checked = subprocess.run(
+            ["git", "-C", str(repository), "cat-file", "-e", f"{revision}^{{commit}}"],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+    except OSError as exc:
+        raise DecisionPacketError(f"cannot verify pinned repository revision: {exc}") from exc
+    if checked.returncode != 0:
+        raise DecisionPacketError("pinned repository revision is not available in this repository")
     return root, context
 
 
