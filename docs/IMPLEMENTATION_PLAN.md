@@ -1,14 +1,15 @@
 # Implementation Plan
 
 ## Current release state
-- Six specialist skills have adversarial eval suites and structural contracts.
+- Six specialist skills have 48 adversarial eval cases and structural contracts: Product Researcher (7), Marketing Strategist (6), Creative Director (9), Image Generation Engineer (10), Product Fidelity & Compositor (8), and Elite Visual Auditor (8).
 - External GitHub repository research is documented with inspected source files, license checks, and explicit adoption decisions.
 - Image Generation Engineer now includes provider capability registry requirements, reference MIME/size preflight, plan-bound paid-call authorization, secret redaction, and UNKNOWN timeout handling. Its adversarial suite has 10 cases.
 - Product Fidelity & Compositor now includes dimension-mismatch placement and explicit occlusion/layer-order safeguards. Its adversarial suite has 8 cases.
 - Elite Visual Auditor now includes prompt-adherence and conditional interaction-affordance diagnostics. Its adversarial suite has 8 cases.
+- Creative Director now chooses a per-slide production route and records marketplace compliance as VERIFIED or NOT_ASSESSED, with no transfer of Amazon rules to Uzum. Its adversarial suite has 9 cases.
 - Run Manifest v1.0 schema binds Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable original asset, plan-hash-bound approvals, generation provenance, and fail-closed release metadata.
 - Run Manifest validator checks schema, unique IDs, asset lineage, generation references, approval-plan digest consistency, safe relative paths, file sizes, and SHA-256 when file verification is enabled.
-- Latest verified code CI run #50451185589: 33 tests passed; Olimp Product Truth fixture validation passed. Later commits since this run are documentation-only.
+- Latest verified code CI run #50451341207: 33 tests passed; Olimp Product Truth fixture validation passed.
 - Semantic LLM evaluations and actual image-render QA are not yet certified.
 
 ## Phase 0 — Foundation
