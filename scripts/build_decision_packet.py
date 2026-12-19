@@ -69,16 +69,16 @@ def _assert_run_root(run_root: Path) -> tuple[Path, dict[str, Any]]:
         raise DecisionPacketError("run context is missing a valid pinned repository revision")
     try:
         checked = subprocess.run(
-            ["git", "-C", str(repository), "cat-file", "-e", f"{revision}^{{commit}}"],
+            ["git", "-C", str(repository), "cat-file", "-t", revision],
             check=False,
-            stdout=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
         )
     except OSError as exc:
         raise DecisionPacketError(f"cannot verify pinned repository revision: {exc}") from exc
-    if checked.returncode != 0:
-        raise DecisionPacketError("pinned repository revision is not available in this repository")
+    if checked.returncode != 0 or checked.stdout.strip() != "commit":
+        raise DecisionPacketError("pinned repository revision is not an available commit in this repository")
     return root, context
 
 
