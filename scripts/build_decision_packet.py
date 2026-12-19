@@ -211,7 +211,7 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
 
     requested_slots = intake["deliverables"].get("gallery_slots", 5)
     slides = _slide_plan(truth, requested_slots)
-    truth_digest = _digest(truth) if truth is not None else None
+    truth_digest = hashlib.sha256(truth_path.read_bytes()).hexdigest() if truth is not None else None
     plan = {
         "plan_schema_version": "1.0",
         "run_id": intake["run_id"],
@@ -229,7 +229,8 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
         },
         "generation_authorized": False,
     }
-    plan_digest = _digest(plan)
+    plan_bytes = (json.dumps(plan, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    plan_digest = hashlib.sha256(plan_bytes).hexdigest()
     conflicts = (truth or {}).get("conflicts", [])
     unknowns = (truth or {}).get("unknowns", [])
     asset_assessment = (truth or {}).get("asset_assessment", {"available": [], "missing": ["Product Truth and source assets not supplied"], "fidelity_risks": []})
