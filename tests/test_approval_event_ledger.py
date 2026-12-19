@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -122,6 +123,24 @@ class ApprovalEventLedgerTests(unittest.TestCase):
             path.write_text(json.dumps(row, sort_keys=True) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(EventLogError, "historical event schema validation failed"):
                 append_approval_event(path, event(event_id="evt-002", approval_id="apr-002"), expected_plan_sha256=PLAN)
+
+    def test_concurrent_appends_preserve_a_valid_hash_chain(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.jsonl"
+            def append(index):
+                item = event(event_id=f"evt-{index:03d}", approval_id=f"apr-{index:03d}")
+                append_approval_event(path, item, expected_plan_sha256=PLAN)
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                list(pool.map(append, range(1, 13)))
+            rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(rows), 12)
+            from append_run_event import _event_digest
+            previous = "0" * 64
+            for row in rows:
+                self.assertEqual(row["previous_event_hash"], previous)
+                digest = _event_digest(row)
+                self.assertEqual(row["event_hash"], digest)
+                previous = digest
 
     def test_cli_derives_plan_hash_from_actual_file(self):
         with tempfile.TemporaryDirectory() as tmp:
