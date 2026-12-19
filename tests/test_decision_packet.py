@@ -125,6 +125,26 @@ class DecisionPacketTests(unittest.TestCase):
         with self.assertRaisesRegex(DecisionPacketError, "product identity mismatch"):
             build_decision_packet(self.run_root)
 
+    def test_missing_variant_in_product_truth_blocks_identity_match(self):
+        target = self.add_truth()
+        truth = json.loads(target.read_text(encoding="utf-8"))
+        truth["identity"]["variant"] = None
+        target.write_text(json.dumps(truth), encoding="utf-8")
+        with self.assertRaisesRegex(DecisionPacketError, "missing intake identity field variant"):
+            build_decision_packet(self.run_root)
+
+    def test_writes_packet_and_plan_once_without_mutating_repository(self):
+        self.add_truth()
+        packet, plan = build_decision_packet(self.run_root)
+        packet_path, plan_path = write_decision_packet(self.run_root, packet, plan)
+        self.assertTrue(packet_path.is_file())
+        self.assertTrue(plan_path.is_file())
+        saved_packet = json.loads(packet_path.read_text(encoding="utf-8"))
+        saved_plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved_packet["draft_gallery_plan_sha256"], packet["draft_gallery_plan_sha256"])
+        self.assertEqual(saved_plan, plan)
+        self.assertFalse((ROOT / "05-creative-plan").exists())
+
     def test_invalid_intake_schema_is_rejected(self):
         self.intake["unapproved_extra_field"] = "must fail"
         self.write_intake()
