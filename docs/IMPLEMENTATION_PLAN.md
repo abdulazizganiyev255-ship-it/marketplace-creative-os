@@ -15,7 +15,7 @@
 - Latest verified CI run #159: 88 tests passed; deterministic decision packet, source image preflight binding, approval gate, Run Manifest image preflight integration, and Olimp Product Truth fixture validation passed.
 - Semantic LLM evaluations and actual image-render QA are not yet certified.
 - Deterministic order decision packet vertical slice is implemented: strict intake schema, run-context and exact identity checks, Product Truth validation, JPEG/PNG/WebP source image preflight, evidence-bounded slide plan, SHA-256 binding for intake/Product Truth/source images, exclusive output writes, and paid generation disabled by default.
-- Generation approval gate verifies hash-chained event history, exact plan digest, separate plan and paid-generation approvals, latest decisions, and positive call limits; it does not execute providers.
+- Generation approval gate verifies hash-chained event history, exact plan digest, separate plan and paid-generation approvals, latest decisions, and positive call limits and explicit spend ceilings; it does not execute providers.
 - Full order orchestration, human approval interface, provider adapters, deterministic composition, and release packaging are not yet implemented.
 
 ## Phase 0 — Foundation
