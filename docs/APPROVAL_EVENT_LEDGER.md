@@ -1,0 +1,28 @@
+# Approval Event Ledger
+
+## Decision
+Approval history is stored in an append-only JSONL ledger, separate from the run-manifest snapshot. The ledger is the audit record; a future manifest projection may summarize it but must never rewrite it.
+
+## Event contract
+Each line is one `approval.recorded` event validated by `schemas/run-event.schema.json`. Events carry a unique event ID, run ID, timestamp, actor, approval ID, scope, decision, exact frozen Gallery Plan SHA-256, and evidence. Paid-generation approval additionally requires a positive call limit. Spend ceilings are recorded only when explicitly authorized; actual provider charges are never inferred.
+
+## Safety behavior
+- Current Gallery Plan hash is compared before writing.
+- Duplicate event IDs and approval IDs are rejected.
+- Existing logs are fully parsed before append. Corruption, blank lines, duplicate historical IDs, or incomplete final lines fail closed.
+- Appends are serialized with an OS-level lock, written as one JSONL record, and flushed with `fsync`.
+- Existing bytes are never rewritten.
+- The ledger does not mutate the manifest; projection is a separate read-only operation.
+
+## CLI
+```bash
+python scripts/append_run_event.py \
+  --ledger runs/run-demo/approval-events.jsonl \
+  --run-id run-demo --event-id evt-0001 --approval-id apr-0001 \
+  --actor operator --scope paid_generation --decision APPROVED \
+  --plan-sha256 <64-character-gallery-plan-sha256> \
+  --authorized-call-limit 2 \
+  --evidence "Approved exact frozen plan and two paid calls"
+```
+
+Never reuse IDs. A changed plan requires a new approval event against the new hash; earlier events remain immutable.
