@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from create_run_workspace import create_run_workspace
 from build_decision_packet import build_decision_packet, write_decision_packet, DecisionPacketError
+from append_run_event import append_approval_event
+from check_generation_gate import evaluate_generation_gate
 
 
 REVISION = "b" * 40
@@ -117,6 +119,40 @@ class DecisionPacketTests(unittest.TestCase):
         self.assertEqual(plan["slot_count"], 6)
         self.assertEqual(plan["slot_count_source"], "customer_request")
         self.assertEqual(len(plan["slides"]), 6)
+
+    def test_packet_hash_is_accepted_by_real_approval_gate(self):
+        self.add_truth()
+        packet, plan = build_decision_packet(self.run_root)
+        _, plan_path = write_decision_packet(self.run_root, packet, plan)
+        digest = packet["draft_gallery_plan_sha256"]
+        ledger = self.run_root / "06-approvals" / "events.jsonl"
+        for scope, event_id, approval_id, limit in (
+            ("plan", "evt-plan", "apr-plan", None),
+            ("paid_generation", "evt-paid", "apr-paid", 1),
+        ):
+            payload = {
+                "approval_id": approval_id,
+                "scope": scope,
+                "decision": "APPROVED",
+                "plan_sha256": digest,
+                "evidence": "Explicit test approval for exact persisted plan",
+            }
+            if limit is not None:
+                payload["authorized_call_limit"] = limit
+            event = {
+                "event_id": event_id,
+                "run_id": self.run_id,
+                "event_type": "approval.recorded",
+                "timestamp": "2026-12-19T00:00:00+00:00",
+                "actor": "test-human",
+                "payload": payload,
+            }
+            append_approval_event(ledger, event, expected_plan_sha256=digest)
+        result = evaluate_generation_gate(plan_path, ledger, self.run_id)
+        self.assertEqual(result["status"], "READY_FOR_GENERATION")
+        self.assertEqual(result["gallery_plan_sha256"], digest)
+        self.assertEqual(result["authorized_call_limit"], 1)
+        self.assertFalse(result["provider_called"])
 
     def test_product_identity_mismatch_fails_closed(self):
         self.add_truth()
