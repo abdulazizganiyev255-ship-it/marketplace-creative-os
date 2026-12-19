@@ -15,6 +15,7 @@
 - Latest verified CI run #116: 59 tests passed; Run Manifest image preflight integration and Olimp Product Truth fixture validation passed.
 - Semantic LLM evaluations and actual image-render QA are not yet certified.
 - Deterministic order decision packet vertical slice is implemented: strict intake schema, run-context and exact identity checks, Product Truth validation, JPEG/PNG/WebP source image preflight, evidence-bounded slide plan, SHA-256 binding for intake/Product Truth/source images, exclusive output writes, and paid generation disabled by default.
+- Generation approval gate verifies hash-chained event history, exact plan digest, separate plan and paid-generation approvals, latest decisions, and positive call limits; it does not execute providers.
 - Full order orchestration, human approval interface, provider adapters, deterministic composition, and release packaging are not yet implemented.
 
 ## Phase 0 — Foundation
@@ -69,7 +70,7 @@ Acceptance: semantic score mean >=90, no case <85, zero critical failures; human
 
 ## Next execution sequence
 1. Implement deterministic read-only manifest projection from the hash-chained ledger; add process-level concurrency and crash-recovery tests.
-2. Implement a human-review/approval command that records decisions against the exact plan digest; reject stale approvals after any plan revision.
+2. Build a small human review surface that displays the decision packet and records decisions against the exact plan digest; reject stale approvals after any plan revision.
 3. Implement deterministic read-only manifest projection from the hash-chained ledger; add process-level concurrency and crash-recovery tests.
 4. Harden image preflight with color-profile and malformed-metadata adversarial cases; keep platform export rules separate.
 5. Add export preflight against current, officially sourced Uzum requirements.
