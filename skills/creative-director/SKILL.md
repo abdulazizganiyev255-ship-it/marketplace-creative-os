@@ -13,7 +13,8 @@ Create a distinctive, conversion-led visual system for a marketplace gallery. Th
 - Conversion Content Map from Marketplace Marketing Strategist.
 - Original product photographs or approved packshots, with asset provenance and quality notes.
 - Marketplace, target country, required dimensions/aspect ratio, and language.
-- Current official marketplace image requirements or an explicit NOT_ASSESSED compliance status.
+- Current official marketplace image requirements or an explicit NOT_ASSESSED (not assessed) compliance status.
+- Marketplace-specific rules must be verified for the exact target marketplace; never transfer Amazon or other platform rules to Uzum by assumption.
 - User-supplied visual references, if any, with notes on what the user likes/dislikes.
 
 If a critical input is missing, mark it as a blocker or explicit assumption. Never silently invent product facts, package details, required dimensions, or reference provenance.
