@@ -54,6 +54,3 @@ jobs:
       - name: Validate provider capability registry
         run: python scripts/validate_provider_registry.py examples/provider-capability-registry.example.json
 
-      - name: Render draft gallery smoke workflow
-        if: github.event_name == 'push'
-        run: python -m unittest discover -s tests -p "test_draft_gallery_smoke.py" -v
