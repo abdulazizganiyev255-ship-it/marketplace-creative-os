@@ -59,6 +59,15 @@ class RunManifestValidatorTests(unittest.TestCase):
             asset.parent.mkdir()
             asset.write_bytes(b"real")
             data = valid_manifest()
+            for name, payload in {
+                "product-truth.json": b"truth",
+                "conversion-map.json": b"map",
+                "style-lock.json": b"style"
+            }.items():
+                (root / name).write_bytes(payload)
+            data["artifacts"]["product_truth"]["sha256"] = hashlib.sha256(b"truth").hexdigest()
+            data["artifacts"]["conversion_map"]["sha256"] = hashlib.sha256(b"map").hexdigest()
+            data["artifacts"]["style_lock"]["sha256"] = hashlib.sha256(b"style").hexdigest()
             data["assets"][0].update({
                 "path": "assets/source.png",
                 "sha256": hashlib.sha256(b"real").hexdigest(),
