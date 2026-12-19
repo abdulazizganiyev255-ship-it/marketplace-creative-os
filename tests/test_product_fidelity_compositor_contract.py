@@ -11,7 +11,8 @@ class ProductFidelityCompositorContracts(unittest.TestCase):
         for phrase in [
             "immutable", "checksum", "original", "geometry", "label",
             "100%", "deterministic", "safe", "dimensions", "color mode",
-            "file integrity", "hard-fail"
+            "file integrity", "hard-fail", "aspect ratio", "dimension mismatch",
+            "occlusion", "bounding box"
         ]:
             self.assertIn(phrase, skill)
 
