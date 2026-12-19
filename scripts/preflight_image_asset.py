@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import stat
@@ -45,30 +46,63 @@ def inspect_image(
     min_dimension: int = 256,
 ) -> dict[str, Any]:
     path = Path(path)
+    if max_bytes <= 0 or max_pixels <= 0 or min_dimension <= 0:
+        raise ImagePreflightError("all configured limits must be positive integers")
     try:
-        metadata = path.lstat()
+        initial = path.lstat()
     except OSError as exc:
         raise ImagePreflightError(f"cannot stat source image: {exc}") from exc
-    if stat.S_ISLNK(metadata.st_mode):
+    if stat.S_ISLNK(initial.st_mode):
         raise ImagePreflightError("symbolic-link inputs are not accepted; provide the original file")
-    if not stat.S_ISREG(metadata.st_mode):
+    if not stat.S_ISREG(initial.st_mode):
         raise ImagePreflightError("source asset must be a regular file")
-    if metadata.st_size <= 0:
+    if initial.st_size <= 0:
         raise ImagePreflightError("source image is empty")
-    if metadata.st_size > max_bytes:
-        raise ImagePreflightError(f"file exceeds byte limit ({metadata.st_size} > {max_bytes})")
+    if initial.st_size > max_bytes:
+        raise ImagePreflightError(f"file exceeds byte limit ({initial.st_size} > {max_bytes})")
+
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, flags)
+        try:
+            opened = os.fstat(fd)
+            if not stat.S_ISREG(opened.st_mode):
+                raise ImagePreflightError("opened source is not a regular file")
+            if (opened.st_dev, opened.st_ino) != (initial.st_dev, initial.st_ino):
+                raise ImagePreflightError("source file changed during secure open; retry with a stable original")
+            chunks: list[bytes] = []
+            total = 0
+            while True:
+                chunk = os.read(fd, min(1024 * 1024, max_bytes + 1 - total))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                total += len(chunk)
+                if total > max_bytes:
+                    raise ImagePreflightError(f"file exceeds byte limit ({total} > {max_bytes})")
+            final = os.fstat(fd)
+        finally:
+            os.close(fd)
+    except ImagePreflightError:
+        raise
+    except OSError as exc:
+        raise ImagePreflightError(f"cannot read source image safely: {exc}") from exc
+
+    if total != opened.st_size or (opened.st_size, opened.st_mtime_ns, opened.st_ctime_ns) != (final.st_size, final.st_mtime_ns, final.st_ctime_ns):
+        raise ImagePreflightError("source file changed while being read; retry with a stable original")
+    source_bytes = b"".join(chunks)
+    if len(source_bytes) != total:
+        raise ImagePreflightError("source read length mismatch")
+
+    mime_type = _detect_mime(source_bytes[:16])
+    expected_extension = {"image/jpeg": {".jpg", ".jpeg"}, "image/png": {".png"}, "image/webp": {".webp"}}[mime_type]
+    if path.suffix.lower() not in expected_extension:
+        raise ImagePreflightError(f"file extension {path.suffix!r} disagrees with detected type {mime_type}")
 
     try:
-        with path.open("rb") as handle:
-            header = handle.read(16)
-        mime_type = _detect_mime(header)
-        expected_extension = {"image/jpeg": {".jpg", ".jpeg"}, "image/png": {".png"}, "image/webp": {".webp"}}[mime_type]
-        if path.suffix.lower() not in expected_extension:
-            raise ImagePreflightError(f"file extension {path.suffix!r} disagrees with detected type {mime_type}")
-
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(path) as probe:
+            with Image.open(io.BytesIO(source_bytes)) as probe:
                 image_format = probe.format
                 if image_format != EXPECTED_FORMATS[mime_type]:
                     raise ImagePreflightError("decoded image format disagrees with detected signature")
@@ -80,8 +114,7 @@ def inspect_image(
                 if min(raw_width, raw_height) < min_dimension:
                     raise ImagePreflightError(f"image dimensions below minimum {min_dimension}px")
                 probe.verify()
-
-            with Image.open(path) as decoded:
+            with Image.open(io.BytesIO(source_bytes)) as decoded:
                 decoded.load()
                 oriented = ImageOps.exif_transpose(decoded)
                 width, height = oriented.size
@@ -92,17 +125,12 @@ def inspect_image(
     except (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
         raise ImagePreflightError(f"image decode/validation failed: {exc}") from exc
 
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-
     return {
         "asset_name": path.name,
         "mime_type": mime_type,
         "format": image_format,
-        "byte_size": metadata.st_size,
-        "sha256": digest.hexdigest(),
+        "byte_size": len(source_bytes),
+        "sha256": hashlib.sha256(source_bytes).hexdigest(),
         "width": width,
         "height": height,
         "raw_width": raw_width,
