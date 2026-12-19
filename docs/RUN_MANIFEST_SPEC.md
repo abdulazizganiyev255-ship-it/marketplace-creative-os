@@ -9,6 +9,7 @@ The manifest stores references and provenance; it does not duplicate large image
 - `product_truth`: approved/current Product Truth Sheet reference.
 - `conversion_map`: buyer-question and claim-evidence narrative.
 - `style_lock`: Creative Director's versioned visual system.
+- `gallery_plan`: frozen gallery task plan; its SHA-256 digest binds approvals to the exact plan version.
 - `assets`: original product source, references, generated scenes, working composites, final exports, and audit evidence.
 - `generation_runs`: provider/model, prompt digest, input asset IDs, status, output IDs, cost when known, request ID and timestamps.
 - `approvals`: append-only approval events with scope and evidence.
@@ -25,13 +26,14 @@ The manifest stores references and provenance; it does not duplicate large image
 State transitions are monotonic within a run except an explicit revision creates a new run or a new versioned artifact. Do not overwrite prior approvals or assets. A changed plan invalidates approval for the old plan hash.
 
 ## Integrity invariants
-1. Every original product asset is immutable and has a SHA-256 digest.
-2. Every derivative records its parent asset IDs.
-3. Prompt text and negative constraints are versioned by digest.
-4. A provider timeout with unknown outcome is recorded as `UNKNOWN`; no automatic duplicate paid request.
-5. Cost can be null only when genuinely unavailable; never fabricate an estimate as an actual charge.
-6. APPROVED requires a final export and QA report; a high score cannot override a hard failure.
-7. The manifest schema does not encode marketplace dimensions until current Uzum requirements have been independently verified.
+1. Every run ready for generation contains an immutable original product asset with a SHA-256 digest.
+2. Plan and paid-generation approvals include the exact gallery-plan SHA-256; paid authorization includes a positive call limit.
+3. Every derivative records its parent asset IDs.
+4. Prompt text and negative constraints are versioned by digest.
+5. A provider timeout with unknown outcome is recorded as `UNKNOWN`; no automatic duplicate paid request.
+6. Cost can be null only when genuinely unavailable; never fabricate an estimate as an actual charge.
+7. APPROVED requires a final export, QA report, and explicit release approval; a high score cannot override a hard failure.
+8. The manifest schema does not encode marketplace dimensions until current Uzum requirements have been independently verified.
 
 ## Path conventions
 Use stable, relative, project-root paths. Suggested layout:
