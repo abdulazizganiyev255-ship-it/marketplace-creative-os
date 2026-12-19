@@ -107,8 +107,24 @@
           },
           "then": {
             "required": [
-              "authorized_call_limit"
-            ]
+              "authorized_call_limit",
+              "authorized_spend",
+              "currency"
+            ],
+            "properties": {
+              "authorized_call_limit": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "authorized_spend": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
           }
         }
       ]
