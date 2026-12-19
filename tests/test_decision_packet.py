@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -70,6 +71,43 @@ class DecisionPacketTests(unittest.TestCase):
         self.assertEqual(claim_slide["status"], "BLOCKED_NO_ALLOWED_CLAIMS")
         self.assertFalse(claim_slide["copy_approved"])
         self.assertEqual(plan["slot_count"], 5)
+
+    def test_source_images_are_preflighted_and_bound_to_plan_hash(self):
+        asset_dir = self.run_root / "07-source-assets"
+        asset_dir.mkdir(exist_ok=True)
+        source = asset_dir / "packshot.png"
+        Image.new("RGB", (256, 256), "white").save(source, format="PNG")
+        self.intake["source_asset_files"] = ["07-source-assets/packshot.png"]
+        self.write_intake()
+        self.add_truth()
+        packet, plan = build_decision_packet(self.run_root)
+        checked = packet["evidence_status"]["source_asset_preflight"]
+        self.assertEqual(len(checked), 1)
+        self.assertEqual(checked[0]["validation"], "PASS")
+        self.assertEqual(checked[0]["format"], "PNG")
+        self.assertEqual(plan["source_digests"]["source_asset_sha256"], [checked[0]["sha256"]])
+        self.assertNotIn("No original product image passed preflight", packet["production_blockers"])
+
+    def test_missing_or_unsafe_source_image_blocks_packet(self):
+        self.intake["source_asset_files"] = ["07-source-assets/missing.png"]
+        self.write_intake()
+        with self.assertRaises((DecisionPacketError, FileNotFoundError)):
+            build_decision_packet(self.run_root)
+        self.intake["source_asset_files"] = ["../../outside.png"]
+        self.write_intake()
+        with self.assertRaises(DecisionPacketError):
+            build_decision_packet(self.run_root)
+
+    def test_symlinked_product_truth_is_rejected(self):
+        outside = self.base / "truth.json"
+        outside.write_bytes(self.truth_source.read_bytes())
+        target = self.run_root / "03-product-truth" / "product-truth.json"
+        try:
+            target.symlink_to(outside)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlinks are unavailable on this platform")
+        with self.assertRaisesRegex(DecisionPacketError, "symbolic-link"):
+            build_decision_packet(self.run_root)
 
     def test_customer_requested_gallery_size_is_respected_without_seven_slot_default(self):
         self.intake["deliverables"]["gallery_slots"] = 6
