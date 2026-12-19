@@ -70,6 +70,8 @@ def start_order(
         request = json.loads(request_bytes)
     except json.JSONDecodeError as exc:
         raise OrderStartError(f"order request is not valid JSON: {exc}") from exc
+    if not isinstance(request, dict):
+        raise OrderStartError("order request root must be a JSON object")
     if request.get("run_id") != run_id:
         raise OrderStartError("request run_id does not match --run-id")
     if request.get("source_asset_files"):
