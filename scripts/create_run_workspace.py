@@ -53,8 +53,11 @@ def create_run_workspace(
         raise WorkspaceError("repository_revision must be a 40- or 64-character Git commit SHA")
 
     repo = repository_root.resolve(strict=True)
-    workspace_root.mkdir(parents=True, exist_ok=True)
-    workspace = workspace_root.resolve(strict=True)
+    prospective_workspace = workspace_root.expanduser().resolve(strict=False)
+    if _is_relative_to(prospective_workspace, repo):
+        raise WorkspaceError("run workspace must be outside the Git repository; repository is read-only during orders")
+    prospective_workspace.mkdir(parents=True, exist_ok=True)
+    workspace = prospective_workspace.resolve(strict=True)
     if _is_relative_to(workspace, repo):
         raise WorkspaceError("run workspace must be outside the Git repository; repository is read-only during orders")
 
