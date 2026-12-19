@@ -1,0 +1,70 @@
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from validate_run_manifest import validate_manifest
+
+
+def valid_manifest():
+    return {
+        "schema_version": "1.0",
+        "run_id": "run-test-0001",
+        "created_at": "2026-12-19T10:00:00Z",
+        "status": "READY_FOR_GENERATION",
+        "product": {"brand": "Example", "name": "Example SKU", "variant": "Original"},
+        "artifacts": {
+            "product_truth": {"path": "product-truth.json", "sha256": "a" * 64},
+            "conversion_map": {"path": "conversion-map.json", "sha256": "b" * 64},
+            "style_lock": {"path": "style-lock.json", "sha256": "c" * 64}
+        },
+        "assets": [{
+            "asset_id": "source-01", "role": "original_product",
+            "path": "assets/source.png", "sha256": "d" * 64,
+            "media_type": "image/png", "bytes": 4, "immutable": True
+        }],
+        "generation_runs": [],
+        "approvals": [],
+        "quality_reports": []
+    }
+
+
+class RunManifestValidatorTests(unittest.TestCase):
+    def test_accepts_valid_manifest(self):
+        self.assertEqual(validate_manifest(valid_manifest()), [])
+
+    def test_rejects_duplicate_asset_ids_and_dangling_lineage(self):
+        data = valid_manifest()
+        data["assets"].append({
+            "asset_id": "source-01", "role": "generated_scene",
+            "path": "assets/scene.png", "sha256": "e" * 64,
+            "media_type": "image/png", "bytes": 8, "immutable": False,
+            "derived_from": ["missing-parent"]
+        })
+        errors = validate_manifest(data)
+        self.assertTrue(any("duplicate asset_id" in e for e in errors))
+        self.assertTrue(any("unknown derived_from asset_id" in e for e in errors))
+
+    def test_verify_files_checks_real_sha256_and_blocks_path_escape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            asset = root / "assets" / "source.png"
+            asset.parent.mkdir()
+            asset.write_bytes(b"real")
+            data = valid_manifest()
+            data["assets"][0].update({
+                "path": "assets/source.png",
+                "sha256": hashlib.sha256(b"real").hexdigest(),
+                "bytes": 4
+            })
+            self.assertEqual(validate_manifest(data, root=root, verify_files=True), [])
+            data["assets"][0]["path"] = "../outside.png"
+            self.assertTrue(any("escapes run root" in e for e in validate_manifest(data, root=root, verify_files=True)))
+
+
+if __name__ == "__main__":
+    unittest.main()
