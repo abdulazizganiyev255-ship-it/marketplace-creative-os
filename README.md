@@ -25,7 +25,7 @@ python scripts/validate_run_manifest.py path/to/run-manifest.json --root path/to
 python scripts/append_run_event.py --help
 python scripts/start_order.py --request examples/olimp-rocky-creatine/order-request.example.json --product-truth examples/olimp-rocky-creatine/product-truth.json --workspace-root ../marketplace-orders --run-id run-olimp-rocky-demo --repository-revision <GIT_COMMIT_SHA>
 python scripts/build_decision_packet.py --run-root ../marketplace-orders/run-olimp-rocky-demo
-python scripts/check_generation_gate.py --gallery-plan ../marketplace-orders/run-order-0001/05-creative-plan/draft-gallery-plan.json --ledger ../marketplace-orders/run-order-0001/06-approvals/events.jsonl --run-id run-order-0001
+python scripts/check_generation_gate.py --gallery-plan ../marketplace-orders/run-olimp-rocky-demo/05-creative-plan/draft-gallery-plan.json --ledger ../marketplace-orders/run-olimp-rocky-demo/06-approvals/events.jsonl --run-id run-olimp-rocky-demo
 python scripts/preflight_image_asset.py path/to/original-packshot.jpg
 ```
 
