@@ -10,14 +10,15 @@ class CreativeDirectorContracts(unittest.TestCase):
         for phrase in [
             "style lock", "reference analysis", "do not copy", "product fidelity",
             "mobile-first", "visual hierarchy", "negative prompt", "safe margins",
-            "effects budget", "one dominant message", "original packaging"
+            "effects budget", "one dominant message", "original packaging",
+            "production route", "not assessed", "marketplace-specific"
         ]:
             self.assertIn(phrase, text)
 
-    def test_creative_director_eval_suite_covers_seven_risks(self):
+    def test_creative_director_eval_suite_covers_nine_risks(self):
         data = json.loads((ROOT / "skills/creative-director/evals/cases.json").read_text(encoding="utf-8"))
         self.assertEqual(data["skill"], "creative-director")
-        self.assertGreaterEqual(len(data["cases"]), 7)
+        self.assertGreaterEqual(len(data["cases"]), 9)
         ids = [case["id"] for case in data["cases"]]
         self.assertEqual(len(ids), len(set(ids)))
         for case in data["cases"]:
