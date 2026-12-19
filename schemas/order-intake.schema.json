@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marketplace-creative-os.local/schemas/order-intake.schema.json",
+  "title": "Marketplace Creative OS Order Intake",
+  "type": "object",
+  "required": [
+    "run_id",
+    "customer_brief",
+    "product",
+    "marketplace",
+    "locale",
+    "deliverables",
+    "budget"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^run-[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "customer_brief": {
+      "type": "string",
+      "minLength": 10
+    },
+    "product": {
+      "type": "object",
+      "required": [
+        "brand",
+        "name",
+        "variant"
+      ],
+      "properties": {
+        "brand": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sku": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "marketplace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2}-[A-Z]{2}$"
+    },
+    "deliverables": {
+      "type": "object",
+      "required": [
+        "gallery"
+      ],
+      "properties": {
+        "gallery": {
+          "type": "boolean"
+        },
+        "gallery_slots": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "dimensions_px": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deadline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "currency",
+        "max_amount"
+      ],
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "max_amount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_asset_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "additionalProperties": false
+}
