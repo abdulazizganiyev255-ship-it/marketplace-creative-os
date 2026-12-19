@@ -7,7 +7,7 @@ Approval history is stored in an append-only JSONL ledger, separate from the run
 Each line is one `approval.recorded` event validated by `schemas/run-event.schema.json`. Events carry a unique event ID, run ID, timestamp, actor, approval ID, scope, decision, exact frozen Gallery Plan SHA-256, and evidence. Paid-generation approval additionally requires a positive call limit. Spend ceilings are recorded only when explicitly authorized; actual provider charges are never inferred.
 
 ## Safety behavior
-- Current Gallery Plan hash is compared before writing.
+- CLI reads the frozen Gallery Plan file and calculates SHA-256 locally; callers cannot supply an arbitrary digest.
 - Duplicate event IDs and approval IDs are rejected.
 - Existing logs are fully parsed before append. Corruption, blank lines, duplicate historical IDs, or incomplete final lines fail closed.
 - Appends are serialized with an OS-level lock, written as one JSONL record, and flushed with `fsync`.
