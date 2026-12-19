@@ -2,9 +2,9 @@
 
 ## Current release state
 - Product Researcher, Marketplace Marketing Strategist, Creative Director: skill contracts, adversarial eval suites, and structural tests are present.
-- Image Generation Engineer: six adversarial eval cases, structural tests, and hardened provider-neutral production contract are present.
-- Product Fidelity & Compositor: six adversarial eval cases, structural tests, hardened skill contract, and visual/export release requirements are present.
-- Elite Visual Auditor: initial skill contract exists; its adversarial suite and machine-readable report validation are next.
+- Image Generation Engineer: six adversarial eval cases, structural contract tests, and hardened provider-neutral production contract are present.
+- Product Fidelity & Compositor: six adversarial eval cases, structural contract tests, hardened fidelity contract, and source/export release requirements are present.
+- Elite Visual Auditor: six adversarial eval cases, contract tests, hardened audit protocol, and fail-closed quality-report schema are now present.
 - Semantic LLM evaluations and actual image-render QA are not yet certified. Green structural CI is necessary, not sufficient.
 
 ## Phase 0 — Foundation
@@ -52,7 +52,7 @@ Acceptance: no product geometry/label alteration, no fabricated pixels, exact co
 - Evidence-linked factual, product, visual, copy, and technical checks
 - Weighted scorecard with non-compensating hard fails
 - Root-cause correction report and release decision
-Acceptance: each slide reviewed at thumbnail and 100% scale; hard fails block regardless of average score.
+Acceptance: each slide reviewed at thumbnail and 100% scale; hard fails block regardless of average score; PASS report requires >=90 and zero hard failures.
 
 ## Phase 7 — Orchestration
 - Versioned run manifest and artifact registry
@@ -61,12 +61,12 @@ Acceptance: each slide reviewed at thumbnail and 100% scale; hard fails block re
 Acceptance: reproducible workflow; incomplete inputs or failed gates stop release.
 
 ## Next execution sequence
-1. Finish and verify Product Fidelity & Compositor CI; do not confuse contract tests with pixel-level fidelity.
-2. Add Elite Visual Auditor adversarial evals, contract tests, and quality-report schema validation.
-3. Add source-asset checksum and export-preflight scripts only after confirming runtime dependencies and expected formats.
-4. Build the run manifest and pipeline CLI with fail-closed status transitions.
-5. Run a real product pilot only after original packshots, listing facts, and approved copy are supplied.
-6. Execute semantic evals and human visual review before calling the system production-ready.
+1. Verify current CI across compositor and auditor changes; fix any contract mismatch from exact failure logs.
+2. Add a deterministic Product Truth / Conversion Map / Style Lock / asset-manifest run bundle contract.
+3. Implement source asset checksum and image export preflight utilities with dependency and format tests.
+4. Build pipeline CLI with explicit state transitions: BLOCKED → READY_FOR_GENERATION → READY_FOR_COMPOSITING → READY_FOR_AUDIT → APPROVED or REJECTED.
+5. Execute semantic evals and human review for all six specialist skills.
+6. Run the first real product pilot only after original packshots, verified listing facts, and approved copy are supplied.
 
 ## Priority
 P0 truth/evidence and fail-closed quality gates. P1 marketing and art direction. P2 protected compositing and deterministic text. P3 provider adapters and automation. P4 batch workflow/UI.
