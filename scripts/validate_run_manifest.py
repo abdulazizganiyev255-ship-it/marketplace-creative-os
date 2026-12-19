@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Validate a Marketplace Creative OS run manifest and optional file provenance."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_SCHEMA = ROOT / "schemas" / "run-manifest.schema.json"
+
+
+def _safe_path(root: Path, relative_path: str) -> tuple[Path | None, str | None]:
+    candidate = (root / relative_path).resolve()
+    try:
+        candidate.relative_to(root.resolve())
+    except ValueError:
+        return None, f"path escapes run root: {relative_path}"
+    return candidate, None
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_manifest(
+    manifest: dict[str, Any],
+    schema_path: Path | None = None,
+    root: Path | None = None,
+    verify_files: bool = False,
+) -> list[str]:
+    schema_file = schema_path or DEFAULT_SCHEMA
+    schema = json.loads(schema_file.read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    errors = [
+        f"schema at {list(error.absolute_path) or ['<root>']}: {error.message}"
+        for error in validator.iter_errors(manifest)
+    ]
+    if errors:
+        return errors
+
+    asset_ids = [asset["asset_id"] for asset in manifest["assets"]]
+    known_assets = set(asset_ids)
+    if len(asset_ids) != len(known_assets):
+        errors.append("duplicate asset_id in assets")
+
+    for asset in manifest["assets"]:
+        for parent_id in asset.get("derived_from", []):
+            if parent_id not in known_assets:
+                errors.append(
+                    f"asset {asset['asset_id']} has unknown derived_from asset_id: {parent_id}"
+                )
+
+    for run in manifest["generation_runs"]:
+        for asset_id in run.get("reference_asset_ids", []) + run["output_asset_ids"]:
+            if asset_id not in known_assets:
+                errors.append(
+                    f"generation {run['generation_id']} references unknown asset_id: {asset_id}"
+                )
+
+    if verify_files:
+        if root is None:
+            errors.append("--verify-files requires an explicit run root")
+            return errors
+        references = []
+        references.extend(manifest["artifacts"].values())
+        for item in manifest["artifacts"].get("design_briefs", []):
+            references.append(item)
+        for item in manifest["quality_reports"]:
+            references.append(item)
+        for item in references:
+            path, path_error = _safe_path(root, item["path"])
+            if path_error:
+                errors.append(path_error)
+                continue
+            if not path.is_file():
+                errors.append(f"referenced artifact does not exist: {item['path']}")
+                continue
+            if _sha256(path).lower() != item["sha256"].lower():
+                errors.append(f"SHA-256 mismatch for artifact: {item['path']}")
+
+        for asset in manifest["assets"]:
+            path, path_error = _safe_path(root, asset["path"])
+            if path_error:
+                errors.append(path_error)
+                continue
+            if not path.is_file():
+                errors.append(f"asset file does not exist: {asset['path']}")
+                continue
+            if path.stat().st_size != asset["bytes"]:
+                errors.append(f"byte-size mismatch for asset: {asset['path']}")
+            if _sha256(path).lower() != asset["sha256"].lower():
+                errors.append(f"SHA-256 mismatch for asset: {asset['path']}")
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path, help="Path to run-manifest.json")
+    parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA)
+    parser.add_argument("--root", type=Path, help="Run root for --verify-files")
+    parser.add_argument("--verify-files", action="store_true", help="Verify referenced files, byte sizes and SHA-256")
+    args = parser.parse_args()
+
+    try:
+        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+        errors = validate_manifest(
+            manifest,
+            schema_path=args.schema,
+            root=args.root or args.manifest.parent,
+            verify_files=args.verify_files,
+        )
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(f"INVALID: {exc}")
+        return 2
+
+    if errors:
+        print("INVALID RUN MANIFEST")
+        for error in errors:
+            print(f"- {error}")
+        return 1
+
+    print("VALID RUN MANIFEST")
+    if args.verify_files:
+        print("Referenced files, byte sizes, and SHA-256 digests verified.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
