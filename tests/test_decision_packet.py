@@ -139,6 +139,8 @@ class DecisionPacketTests(unittest.TestCase):
             }
             if limit is not None:
                 payload["authorized_call_limit"] = limit
+                payload["authorized_spend"] = 25000
+                payload["currency"] = "UZS"
             event = {
                 "event_id": event_id,
                 "run_id": self.run_id,
