@@ -18,9 +18,21 @@ DEFAULT_SCHEMA = ROOT / "schemas" / "run-manifest.schema.json"
 
 
 def _safe_path(root: Path, relative_path: str) -> tuple[Path | None, str | None]:
-    candidate = (root / relative_path).resolve()
+    root_resolved = root.resolve()
+    unresolved = root / relative_path
+    current = root_resolved
+    for part in Path(relative_path).parts:
+        if part in {"", "."}:
+            continue
+        if part == "..":
+            current = current.parent
+        else:
+            current = current / part
+        if current.is_symlink():
+            return None, f"symbolic-link path component is not accepted: {relative_path}"
+    candidate = unresolved.resolve()
     try:
-        candidate.relative_to(root.resolve())
+        candidate.relative_to(root_resolved)
     except ValueError:
         return None, f"path escapes run root: {relative_path}"
     return candidate, None
@@ -149,7 +161,7 @@ def validate_manifest(
                         actual_value = actual["byte_size" if field == "byte_size" else field]
                         if expected_value is not None and actual_value != expected_value:
                             errors.append(f"{field} mismatch for preflight asset: {asset['path']}")
-                    for field in ("format", "raw_width", "raw_height", "exif_orientation", "has_alpha"):
+                    for field in ("width", "height", "format", "raw_width", "raw_height", "exif_orientation", "has_alpha"):
                         if actual[field] != asset["preflight"][field]:
                             errors.append(f"preflight metadata mismatch ({field}) for asset: {asset['path']}")
                 else:
