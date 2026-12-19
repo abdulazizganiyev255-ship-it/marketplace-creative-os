@@ -56,16 +56,20 @@ def create_run_workspace(
     repo = repository_root.resolve(strict=True)
     try:
         revision_check = subprocess.run(
-            ["git", "-C", str(repo), "cat-file", "-e", f"{repository_revision}^{{commit}}"],
+            ["git", "-C", str(repo), "cat-file", "-t", repository_revision],
             check=False,
-            stdout=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
         )
     except OSError as exc:
         raise WorkspaceError(f"cannot verify repository revision with Git: {exc}") from exc
-    if revision_check.returncode != 0:
-        raise WorkspaceError("repository_revision is not an available commit object in this repository; fetch the commit before starting the order")
+    if revision_check.returncode != 0 or revision_check.stdout.strip() != "commit":
+        detail = revision_check.stderr.strip()
+        raise WorkspaceError(
+            "repository_revision is not an available commit object in this repository; "
+            f"fetch the commit before starting the order. Git detail: {detail}"
+        )
     prospective_workspace = workspace_root.expanduser().resolve(strict=False)
     if _is_relative_to(prospective_workspace, repo):
         raise WorkspaceError("run workspace must be outside the Git repository; repository is read-only during orders")
