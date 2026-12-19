@@ -41,7 +41,7 @@ Implemented:
 - Separate representative, gallery, and release approval scopes.
 - Manifest validator with path traversal protection, stale-plan approval checks, unique event IDs, and optional on-disk hash/size checks.
 Remaining:
-- Append-only event writer and versioned manifest update utility.
+- Versioned manifest projection from the append-only event ledger.
 - Durable artifact registry implementation/storage adapter.
 Acceptance: tampering, missing files, stale plan approvals, and invalid transitions are rejected.
 
@@ -59,7 +59,7 @@ Acceptance: deterministic local tests; failed/missing gates prevent forward tran
 Acceptance: semantic score mean >=90, no case <85, zero critical failures; human review passes actual renders.
 
 ## Next execution sequence
-1. Add append-only approval/event writer and stale-plan-hash invalidation tests.
+1. Complete event-ledger hardening: manifest projection, event-chain integrity digest, and crash/concurrency tests.
 2. Build image asset preflight (magic-byte MIME detection, decode, dimensions, alpha, size, SHA-256) while preserving originals.
 3. Add export preflight against current, officially sourced Uzum requirements.
 4. Add provider capability registry data model and request ledger with idempotency/UNKNOWN handling.
