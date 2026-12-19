@@ -12,7 +12,8 @@ class EliteVisualAuditorContracts(unittest.TestCase):
         skill = (ROOT / "skills/elite-visual-auditor/SKILL.md").read_text(encoding="utf-8").lower()
         for phrase in [
             "hard fail", "regardless of score", "thumbnail", "100% zoom",
-            "root cause", "correction", "evidence", "release decision"
+            "root cause", "correction", "evidence", "release decision",
+            "prompt adherence", "affordance plausibility", "interaction scenes"
         ]:
             self.assertIn(phrase, skill)
 
