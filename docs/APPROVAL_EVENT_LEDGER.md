@@ -20,7 +20,7 @@ python scripts/append_run_event.py \
   --ledger runs/run-demo/approval-events.jsonl \
   --run-id run-demo --event-id evt-0001 --approval-id apr-0001 \
   --actor operator --scope paid_generation --decision APPROVED \
-  --plan-sha256 <64-character-gallery-plan-sha256> \
+  --gallery-plan runs/run-demo/gallery-plan.json \
   --authorized-call-limit 2 \
   --evidence "Approved exact frozen plan and two paid calls"
 ```
