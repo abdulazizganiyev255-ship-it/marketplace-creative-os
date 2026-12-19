@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marketplace-creative-os.local/schemas/run-event.schema.json",
+  "title": "Marketplace Creative OS Approval Event",
+  "type": "object",
+  "required": ["event_id", "run_id", "event_type", "timestamp", "actor", "payload"],
+  "properties": {
+    "event_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "pattern": "^run-[A-Za-z0-9._-]+$"},
+    "event_type": {"const": "approval.recorded"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "actor": {"type": "string", "minLength": 1},
+    "payload": {
+      "type": "object",
+      "required": ["approval_id", "scope", "decision", "plan_sha256", "evidence"],
+      "properties": {
+        "approval_id": {"type": "string", "minLength": 1},
+        "scope": {"enum": ["plan", "representative", "gallery", "release", "paid_generation"]},
+        "decision": {"enum": ["APPROVED", "CHANGES_REQUESTED", "REJECTED"]},
+        "plan_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+        "authorized_call_limit": {"type": "integer", "minimum": 1},
+        "authorized_spend": {"type": ["number", "null"], "minimum": 0},
+        "currency": {"type": ["string", "null"], "pattern": "^[A-Z]{3}$"},
+        "evidence": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"scope": {"const": "paid_generation"}, "decision": {"const": "APPROVED"}}, "required": ["scope", "decision"]},
+          "then": {"required": ["authorized_call_limit"]}
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}
