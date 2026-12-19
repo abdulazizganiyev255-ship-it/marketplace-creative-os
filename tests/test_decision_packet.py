@@ -70,9 +70,21 @@ class DecisionPacketTests(unittest.TestCase):
         self.assertFalse(packet["approval_gate"]["generation_allowed"])
         self.assertTrue(packet["evidence_status"]["conditional_claims"])
         claim_slide = next(item for item in plan["slides"] if item["slot_id"] == "claim-review")
-        self.assertEqual(claim_slide["status"], "BLOCKED_NO_ALLOWED_CLAIMS")
+        self.assertEqual(claim_slide["status"], "BLOCKED_NO_EVIDENCE_BACKED_ALLOWED_CLAIMS")
         self.assertFalse(claim_slide["copy_approved"])
         self.assertEqual(plan["slot_count"], 5)
+
+    def test_allowed_claim_without_evidence_is_not_usable_for_copy(self):
+        target = self.add_truth()
+        truth = json.loads(target.read_text(encoding="utf-8"))
+        truth["claims"][0]["status"] = "allowed"
+        truth["claims"][0]["evidence"] = None
+        target.write_text(json.dumps(truth), encoding="utf-8")
+        packet, plan = build_decision_packet(self.run_root)
+        claim_slide = next(item for item in plan["slides"] if item["slot_id"] == "claim-review")
+        self.assertEqual(claim_slide["status"], "BLOCKED_NO_EVIDENCE_BACKED_ALLOWED_CLAIMS")
+        self.assertTrue(packet["evidence_status"]["allowed_claims_missing_evidence"])
+        self.assertFalse(claim_slide["copy_approved"])
 
     def test_source_images_are_preflighted_and_bound_to_plan_hash(self):
         asset_dir = self.run_root / "07-source-assets"
