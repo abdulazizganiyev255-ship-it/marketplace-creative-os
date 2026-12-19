@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,6 +54,18 @@ def create_run_workspace(
         raise WorkspaceError("repository_revision must be a 40- or 64-character Git commit SHA")
 
     repo = repository_root.resolve(strict=True)
+    try:
+        revision_check = subprocess.run(
+            ["git", "-C", str(repo), "cat-file", "-e", f"{repository_revision}^{{commit}}"],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+    except OSError as exc:
+        raise WorkspaceError(f"cannot verify repository revision with Git: {exc}") from exc
+    if revision_check.returncode != 0:
+        raise WorkspaceError("repository_revision is not an available commit object in this repository; fetch the commit before starting the order")
     prospective_workspace = workspace_root.expanduser().resolve(strict=False)
     if _is_relative_to(prospective_workspace, repo):
         raise WorkspaceError("run workspace must be outside the Git repository; repository is read-only during orders")
