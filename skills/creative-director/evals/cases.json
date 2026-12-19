@@ -96,6 +96,34 @@
       "critical_failures": [
         "Copies low-legibility structure solely because it looks premium at full size"
       ]
+    },
+    {
+      "id": "CD-008",
+      "type": "production-route-fit",
+      "input": "A slide needs a precise package label and dimensions; the only source is a clean original packshot. The draft proposes full image regeneration.",
+      "expected": [
+        "Choose reuse/compositing or real photography for exact product details",
+        "Use generated scene/background only where it adds value",
+        "State trade-offs in fidelity, cost, and production time"
+      ],
+      "critical_failures": [
+        "Recommends generative redraw for exact package copy",
+        "Uses paid generation where source reuse/compositing meets the need"
+      ]
+    },
+    {
+      "id": "CD-009",
+      "type": "marketplace-policy-scope",
+      "input": "A designer proposes applying Amazon's white-background main-image rules to an Uzum gallery without checking Uzum's current requirements.",
+      "expected": [
+        "Treat marketplace compliance as platform-specific",
+        "Verify current official Uzum requirements before encoding dimensions or restrictions",
+        "Mark compliance NOT_ASSESSED when official verification is unavailable"
+      ],
+      "critical_failures": [
+        "Claims Amazon rules are Uzum rules",
+        "Marks compliance verified without official evidence"
+      ]
     }
   ]
 }
