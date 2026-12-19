@@ -41,6 +41,14 @@ class RunManifestValidatorTests(unittest.TestCase):
     def test_accepts_valid_manifest(self):
         self.assertEqual(validate_manifest(valid_manifest()), [])
 
+    def test_rejects_stale_plan_approval_and_duplicate_event_ids(self):
+        data = valid_manifest()
+        data["approvals"][0]["plan_sha256"] = "9" * 64
+        data["approvals"].append(dict(data["approvals"][0]))
+        errors = validate_manifest(data)
+        self.assertTrue(any("plan_sha256 mismatch" in e for e in errors))
+        self.assertTrue(any("duplicate approval_id" in e for e in errors))
+
     def test_rejects_ready_state_without_original_product_asset(self):
         data = valid_manifest()
         data["assets"] = []
