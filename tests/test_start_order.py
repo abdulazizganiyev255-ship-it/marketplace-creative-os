@@ -66,7 +66,6 @@ class StartOrderTests(unittest.TestCase):
         packet, plan = build_decision_packet(run_root)
         self.assertEqual(packet["decision_status"], "READY_FOR_HUMAN_REVIEW")
         self.assertEqual(packet["evidence_status"]["source_asset_preflight"][0]["validation"], "PASS")
-        self.assertIn("No original product image passed preflight", packet["production_blockers"]) if False else None
         self.assertFalse(packet["approval_gate"]["generation_allowed"])
 
     def test_rejects_identity_mismatch_before_creating_workspace(self):
