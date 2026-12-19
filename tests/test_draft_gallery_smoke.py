@@ -47,7 +47,10 @@ class DraftGallerySmokeTest(unittest.TestCase):
                     {"field": "guarantee", "value": "100% result", "status": "blocked"}
                 ]
             }
-            (root / "03-product-truth" / "product-truth.json").write_text(json.dumps(truth), encoding="utf-8")
+            truth_bytes = json.dumps(truth).encode("utf-8")
+            (root / "03-product-truth" / "product-truth.json").write_bytes(truth_bytes)
+            packet["evidence_status"]["product_truth_sha256"] = hashlib.sha256(truth_bytes).hexdigest()
+            (root / "05-creative-plan" / "decision-packet.json").write_text(json.dumps(packet), encoding="utf-8")
             (root / "run-context.json").write_text(json.dumps({
                 "run_id": "run-demo",
                 "repository_mutation_allowed": False,
