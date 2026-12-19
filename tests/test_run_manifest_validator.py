@@ -28,7 +28,10 @@ def valid_manifest():
             "media_type": "image/png", "bytes": 4, "immutable": True
         }],
         "generation_runs": [],
-        "approvals": [],
+        "approvals": [
+            {"approval_id": "approval-plan", "scope": "plan", "decision": "APPROVED", "recorded_at": "2026-12-19T10:01:00Z", "evidence": "Approved plan hash"},
+            {"approval_id": "approval-paid", "scope": "paid_generation", "decision": "APPROVED", "recorded_at": "2026-12-19T10:02:00Z", "evidence": "Authorized paid calls", "authorized_call_limit": 3, "authorized_spend": 2.0, "currency": "USD"}
+        ],
         "quality_reports": []
     }
 
