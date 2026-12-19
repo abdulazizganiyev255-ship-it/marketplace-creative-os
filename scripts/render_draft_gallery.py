@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -118,12 +119,34 @@ def _load_source(root: Path, packet: dict[str, Any], plan: dict[str, Any]) -> tu
     expected_hashes = plan.get("source_digests", {}).get("source_asset_sha256", [])
     if actual["sha256"] not in expected_hashes:
         raise GalleryRenderError("source image is not bound to the frozen Gallery Plan")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
     try:
-        with Image.open(path) as opened:
+        fd = os.open(path, flags)
+        try:
+            opened_stat = os.fstat(fd)
+            if not os.path.isfile(path) or (opened_stat.st_dev, opened_stat.st_ino) != (path.stat().st_dev, path.stat().st_ino):
+                raise GalleryRenderError("source image changed during secure open")
+            chunks = []
+            while True:
+                chunk = os.read(fd, 1024 * 1024)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+            final_stat = os.fstat(fd)
+        finally:
+            os.close(fd)
+        source_bytes = b"".join(chunks)
+        if (opened_stat.st_size, opened_stat.st_mtime_ns, opened_stat.st_ctime_ns) != (final_stat.st_size, final_stat.st_mtime_ns, final_stat.st_ctime_ns):
+            raise GalleryRenderError("source image changed while being read")
+        if _sha256(source_bytes) != actual["sha256"]:
+            raise GalleryRenderError("source image changed between preflight and render")
+        with Image.open(io.BytesIO(source_bytes)) as opened:
             opened.load()
             source_image = ImageOps.exif_transpose(opened).convert("RGBA")
+    except GalleryRenderError:
+        raise
     except OSError as exc:
-        raise GalleryRenderError(f"cannot decode source product image: {exc}") from exc
+        raise GalleryRenderError(f"cannot securely read source product image: {exc}") from exc
     return source_image, {
         "path": relative,
         "sha256": actual["sha256"],
@@ -221,7 +244,14 @@ def render_draft_gallery(run_root: Path) -> dict[str, Any]:
         raise GalleryRenderError("Gallery Plan is missing product identity")
     source, source_record = _load_source(root, packet, plan)
     truth_path = root / "03-product-truth" / "product-truth.json"
-    truth = json.loads(_safe_run_file(root, "03-product-truth/product-truth.json").read_text(encoding="utf-8")) if truth_path.exists() else {}
+    truth = {}
+    if truth_path.exists() or truth_path.is_symlink():
+        safe_truth_path = _safe_run_file(root, "03-product-truth/product-truth.json")
+        truth_bytes = safe_truth_path.read_bytes()
+        expected_truth_hash = packet.get("evidence_status", {}).get("product_truth_sha256")
+        if not expected_truth_hash or _sha256(truth_bytes) != expected_truth_hash:
+            raise GalleryRenderError("Product Truth changed after decision packet creation")
+        truth = json.loads(truth_bytes)
     facts = [
         item for item in truth.get("facts", [])
         if item.get("status") in {"verified", "source_reported"}
