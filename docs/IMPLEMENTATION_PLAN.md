@@ -1,11 +1,14 @@
 # Implementation Plan
 
 ## Current release state
-- Six specialist skills have adversarial eval suites and structural contracts: Product Researcher, Marketplace Marketing Strategist, Creative Director, Image Generation Engineer, Product Fidelity & Compositor, and Elite Visual Auditor.
-- External GitHub repository research is documented with inspected source files, license checks, and adopt/adapt/reject decisions.
-- Run Manifest v1.0 schema enforces Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable original asset, plan-hash-bound approvals, positive paid-call authorization, provenance, and fail-closed release metadata.
-- Run Manifest validator checks schema, duplicate IDs, asset lineage, generation references, safe relative paths, file sizes, and SHA-256 when file verification is enabled.
-- Latest verified structural CI run #50450939402: 31 tests passed; Olimp Product Truth fixture validation passed. Subsequent schema-hardening commits are being revalidated; do not treat the earlier run as verification of later commits.
+- Six specialist skills have adversarial eval suites and structural contracts.
+- External GitHub repository research is documented with inspected source files, license checks, and explicit adoption decisions.
+- Image Generation Engineer now includes provider capability registry requirements, reference MIME/size preflight, plan-bound paid-call authorization, secret redaction, and UNKNOWN timeout handling. Its adversarial suite has 10 cases.
+- Product Fidelity & Compositor now includes dimension-mismatch placement and explicit occlusion/layer-order safeguards. Its adversarial suite has 8 cases.
+- Elite Visual Auditor now includes prompt-adherence and conditional interaction-affordance diagnostics. Its adversarial suite has 8 cases.
+- Run Manifest v1.0 schema binds Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable original asset, plan-hash-bound approvals, generation provenance, and fail-closed release metadata.
+- Run Manifest validator checks schema, unique IDs, asset lineage, generation references, approval-plan digest consistency, safe relative paths, file sizes, and SHA-256 when file verification is enabled.
+- Latest verified code CI run #50451185589: 33 tests passed; Olimp Product Truth fixture validation passed. Later commits since this run are documentation-only.
 - Semantic LLM evaluations and actual image-render QA are not yet certified.
 
 ## Phase 0 — Foundation
@@ -21,13 +24,13 @@ Acceptance: distinct buyer questions, no unsupported/repetitive claims; semantic
 Acceptance: coherent visual system, meaningful composition variation, product fidelity and proof-cue hard fails; semantic eval + visual review.
 
 ## Phase 4 — Image Generation Engineer
-Acceptance: semantic cases pass review; no fabricated provider controls; no candidate approved without actual render inspection.
+Acceptance: ten semantic cases pass review; no fabricated provider controls; no candidate approved without actual render inspection; no duplicate paid request after ambiguous timeout.
 
 ## Phase 5 — Product Fidelity & Compositor
-Acceptance: no product geometry/label alteration, no fabricated pixels, exact copy verified, source-to-final comparison inspected.
+Acceptance: eight semantic cases pass review; no product geometry/label alteration, no fabricated pixels, dimension mismatch handled without distortion, occlusion does not hide key information.
 
 ## Phase 6 — Elite Visual Auditor
-Acceptance: each slide reviewed at thumbnail and 100% scale; hard fails block regardless of average score.
+Acceptance: eight semantic cases pass review; each slide reviewed at thumbnail and 100% scale; prompt adherence and interaction plausibility checked where relevant; hard fails block regardless of score.
 
 ## Phase 7 — Run Manifest & Artifact Registry
 Implemented:
@@ -35,7 +38,7 @@ Implemented:
 - Source asset SHA-256 identity and derivative lineage fields.
 - Plan-hash-bound plan/paid-call approvals.
 - Separate representative, gallery, and release approval scopes.
-- Manifest validator with path traversal protection and optional on-disk hash/size checks.
+- Manifest validator with path traversal protection, stale-plan approval checks, unique event IDs, and optional on-disk hash/size checks.
 Remaining:
 - Append-only event writer and versioned manifest update utility.
 - Durable artifact registry implementation/storage adapter.
@@ -55,13 +58,12 @@ Acceptance: deterministic local tests; failed/missing gates prevent forward tran
 Acceptance: semantic score mean >=90, no case <85, zero critical failures; human review passes actual renders.
 
 ## Next execution sequence
-1. Revalidate the latest manifest schema hardening commit and fix only failures shown by CI logs.
-2. Add an append-only approval/event writer and stale-plan-hash invalidation tests.
-3. Build the image asset preflight module (magic-byte MIME detection, dimensions, alpha, size, SHA-256) without changing originals.
-4. Add a provider capability registry and idempotent request ledger with UNKNOWN outcome handling.
-5. Implement the guarded state-transition CLI and end-to-end tests.
-6. Verify current Uzum seller image requirements from official sources before adding platform-specific validators.
-7. Execute semantic evals and a real product pilot only after licensed original packshots and verified product evidence are supplied.
+1. Add append-only approval/event writer and stale-plan-hash invalidation tests.
+2. Build image asset preflight (magic-byte MIME detection, decode, dimensions, alpha, size, SHA-256) while preserving originals.
+3. Add export preflight against current, officially sourced Uzum requirements.
+4. Add provider capability registry data model and request ledger with idempotency/UNKNOWN handling.
+5. Implement guarded state-transition CLI and end-to-end tests.
+6. Execute semantic evals and a real product pilot only after licensed original packshots and verified product evidence are supplied.
 
 ## Priority
 P0 truth/evidence and fail-closed gates. P1 product/marketing/design skill quality. P2 asset fidelity and deterministic composition. P3 traceability and safe orchestration. P4 provider adapters and batch automation.
