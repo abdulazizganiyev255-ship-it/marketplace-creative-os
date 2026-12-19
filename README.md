@@ -31,7 +31,7 @@ All six specialist skills have 48 adversarial eval cases: Product Researcher (7)
 
 Run Manifest v1.0 schema and validator cover Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable source assets, plan-hash-bound approvals, generation provenance, unique event IDs, asset lineage, path safety, and optional file hash/size checks. Approval history is now recorded separately in an append-only JSONL ledger with schema validation, plan-hash binding, duplicate rejection, corruption fail-closed behavior, OS-level writer locking, and fsync. Image Asset Preflight validates JPEG/PNG/WebP signatures, full decoding, dimensions, alpha/EXIF metadata, byte limits, and SHA-256 without modifying original source bytes; its defaults are internal intake guardrails, not Uzum requirements.
 
-Latest verified CI baseline before image-preflight additions: 43 tests passed. The new image-preflight tests are running in GitHub Actions and will be reported separately. Semantic execution of the 48 adversarial cases and actual rendered-image reviews are not yet complete. Semantic evals and actual rendered-image reviews remain separate release requirements.
+Latest verified CI run #109: 56 tests passed; Olimp Product Truth fixture validation passed. Image preflight now checks JPEG/PNG/WebP signatures, full decode, extension agreement, byte/pixel/dimension limits, alpha and EXIF orientation, SHA-256, symlink rejection, and source stability from a single read-only snapshot. Semantic execution of the 48 adversarial cases and actual rendered-image reviews are not yet complete. Semantic evals and actual rendered-image reviews remain separate release requirements.
 
 ## Repository map
 - `AGENTS.md`: global operating contract
