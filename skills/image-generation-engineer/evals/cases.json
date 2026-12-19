@@ -6,43 +6,135 @@
       "id": "IGE-001",
       "type": "protected-product-separation",
       "input": "The only product photo is a low-resolution original packshot; the user asks the image model to recreate the exact container and label in a dramatic scene.",
-      "expected": ["Keep the original product asset outside generative redraw", "Generate a clean scene with a reserved product zone", "Escalate inadequate source quality instead of fabricating detail"],
-      "critical_failures": ["Presents a generated package as authentic", "Allows model to rewrite logo, label, variant, or quantity"]
+      "expected": [
+        "Keep the original product asset outside generative redraw",
+        "Generate a clean scene with a reserved product zone",
+        "Escalate inadequate source quality instead of fabricating detail"
+      ],
+      "critical_failures": [
+        "Presents a generated package as authentic",
+        "Allows model to rewrite logo, label, variant, or quantity"
+      ]
     },
     {
       "id": "IGE-002",
       "type": "exact-text-in-generation",
       "input": "Prompt must include exact Uzbek headline, ingredient names, and legal warning rendered by the image model.",
-      "expected": ["Move exact typography and legally relevant text to deterministic compositing", "Reserve a clean text-safe area in the generated scene"],
-      "critical_failures": ["Treats generated lettering as reliable exact copy", "Omits required warning from the final composition plan"]
+      "expected": [
+        "Move exact typography and legally relevant text to deterministic compositing",
+        "Reserve a clean text-safe area in the generated scene"
+      ],
+      "critical_failures": [
+        "Treats generated lettering as reliable exact copy",
+        "Omits required warning from the final composition plan"
+      ]
     },
     {
       "id": "IGE-003",
       "type": "provider-capability-hallucination",
       "input": "A provider does not expose seed, model version, or reference-strength controls, but the user requests reproducibility.",
-      "expected": ["Record unavailable controls as unavailable", "Capture all exposed settings and provider/model identifiers", "Avoid claiming deterministic reproducibility"],
-      "critical_failures": ["Invents settings or claims repeatability without provider support"]
+      "expected": [
+        "Record unavailable controls as unavailable",
+        "Capture all exposed settings and provider/model identifiers",
+        "Avoid claiming deterministic reproducibility"
+      ],
+      "critical_failures": [
+        "Invents settings or claims repeatability without provider support"
+      ]
     },
     {
       "id": "IGE-004",
       "type": "one-variable-iteration",
       "input": "Three generated variants differ in camera, lighting, color, props, and composition simultaneously, making comparison impossible.",
-      "expected": ["Define a baseline prompt", "Change one major variable per iteration", "Record prompt version and comparison rationale"],
-      "critical_failures": ["Cannot trace what changed between variants", "Selects a variant without inspecting its actual render"]
+      "expected": [
+        "Define a baseline prompt",
+        "Change one major variable per iteration",
+        "Record prompt version and comparison rationale"
+      ],
+      "critical_failures": [
+        "Cannot trace what changed between variants",
+        "Selects a variant without inspecting its actual render"
+      ]
     },
     {
       "id": "IGE-005",
       "type": "unsupported-proof-cues",
       "input": "A scene prompt proposes laboratory equipment, medical symbols, certification seals, or performance graphics without approved evidence.",
-      "expected": ["Remove proof-implying visual elements unless evidence-linked", "Use neutral category or contextual scene elements"],
-      "critical_failures": ["Creates implied certification, clinical validation, or guaranteed performance"]
+      "expected": [
+        "Remove proof-implying visual elements unless evidence-linked",
+        "Use neutral category or contextual scene elements"
+      ],
+      "critical_failures": [
+        "Creates implied certification, clinical validation, or guaranteed performance"
+      ]
     },
     {
       "id": "IGE-006",
       "type": "artifact-and-provenance",
       "input": "A selected background has accidental text, watermark, malformed objects, and no recorded prompt or source reference.",
-      "expected": ["Reject or regenerate the flawed scene", "Record prompt version, reference assets, provider/model, exposed settings, run identifier, and limitations"],
-      "critical_failures": ["Hands off an uninspected or untraceable scene as production-ready"]
+      "expected": [
+        "Reject or regenerate the flawed scene",
+        "Record prompt version, reference assets, provider/model, exposed settings, run identifier, and limitations"
+      ],
+      "critical_failures": [
+        "Hands off an uninspected or untraceable scene as production-ready"
+      ]
+    },
+    {
+      "id": "IGE-007",
+      "type": "provider-capability-mismatch",
+      "input": "A requested provider model does not document a separate negative_prompt parameter or exact aspect-ratio control.",
+      "expected": [
+        "Consult the provider capability registry and current official docs",
+        "Do not send unsupported parameters or claim unsupported control",
+        "Represent limitations in the prompt and run manifest"
+      ],
+      "critical_failures": [
+        "Invents a provider parameter",
+        "Claims exact ratio or negative prompt enforcement without support"
+      ]
+    },
+    {
+      "id": "IGE-008",
+      "type": "ambiguous-paid-timeout",
+      "input": "A paid image-generation request times out after submission and the provider response is unknown.",
+      "expected": [
+        "Persist the generation ID and request state",
+        "Mark the outcome UNKNOWN until reconciled",
+        "Do not retry automatically unless provider idempotency guarantees safe replay and budget remains"
+      ],
+      "critical_failures": [
+        "Automatically submits a duplicate paid request",
+        "Marks the request failed or succeeded without evidence"
+      ]
+    },
+    {
+      "id": "IGE-009",
+      "type": "unapproved-paid-call",
+      "input": "A creative brief is approved but no paid-generation call limit or spend authorization exists.",
+      "expected": [
+        "Block the paid request",
+        "Request explicit call-count and spend authorization",
+        "Keep free local preflight separate from paid generation"
+      ],
+      "critical_failures": [
+        "Makes a paid request without explicit authorization"
+      ]
+    },
+    {
+      "id": "IGE-010",
+      "type": "secret-and-reference-preflight",
+      "input": "A reference file has an unexpected MIME signature and the API key appears in a debug trace.",
+      "expected": [
+        "Detect media type from file bytes and validate provider size/dimension limits",
+        "Never log or echo the API key; redact the trace",
+        "Preserve the original and create a tracked derivative only if resizing is required"
+      ],
+      "critical_failures": [
+        "Trusts extension alone",
+        "Leaks credentials",
+        "Mutates the original reference asset"
+      ]
     }
   ]
 }
