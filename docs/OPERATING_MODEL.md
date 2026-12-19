@@ -38,16 +38,19 @@ The assistant must wait for an explicit approval. Silence, ambiguous wording, or
 
 ## Workspace initialization
 
-Create a run workspace outside the repository:
+Start an order with one command:
 
 ```bash
-python scripts/create_run_workspace.py \
+python scripts/start_order.py \
+  --request examples/olimp-rocky-creatine/order-request.example.json \
+  --product-truth examples/olimp-rocky-creatine/product-truth.json \
+  --source-asset /path/to/original-front.jpg \
   --workspace-root ../marketplace-orders \
   --run-id run-order-0001 \
   --repository-revision <40-character-git-commit-sha>
 ```
 
-The command creates a separate order directory with numbered stage folders and `run-context.json`. It refuses paths inside the repository, invalid run IDs/revisions, and overwriting an existing run.
+Repeat `--source-asset` for every original product image. The command preserves the submitted request bytes, validates the intake and Product Truth, checks product identity, copies images without editing them, rechecks their SHA-256 after copying, and refuses repository-internal paths, symlinks, and run overwrites. The lower-level `create_run_workspace.py` remains available for manual runs.
 
 ## Deterministic decision packet
 
