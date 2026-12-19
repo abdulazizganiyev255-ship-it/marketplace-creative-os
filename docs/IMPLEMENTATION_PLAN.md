@@ -9,10 +9,12 @@
 - Creative Director now chooses a per-slide production route and records marketplace compliance as VERIFIED or NOT_ASSESSED, with no transfer of Amazon rules to Uzum. Its adversarial suite has 9 cases.
 - Run Manifest v1.0 schema binds Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable original asset, plan-hash-bound approvals, generation provenance, and fail-closed release metadata.
 - Run Manifest validator checks schema, unique IDs, asset lineage, generation references, approval-plan digest consistency, safe relative paths, file sizes, and SHA-256 when file verification is enabled. Image assets with persisted preflight records are re-decoded and checked for hash, size, MIME, dimensions, format, EXIF, and alpha drift; symlinked path components are rejected.
-- Approval Event Ledger is implemented as append-only JSONL with local Gallery Plan hashing, schema validation, duplicate rejection, corruption fail-closed behavior, writer locking, and fsync.
+- Approval Event Ledger now validates every historical row against schema, isolates one run ID per ledger, and uses a canonical SHA-256 hash chain with predecessor verification, duplicate rejection, writer locking, and fsync. The chain detects edits unless the entire chain is recomputed; it is not a digital signature.
+- Order workspace initializer creates per-order directories outside the repository, pins the exact repository commit, rejects repository-internal workspaces and overwrites, and records that repository mutation is forbidden during order execution.
 - Image Asset Preflight Engine is implemented for JPEG/PNG/WebP signature and extension agreement, full decode, size/pixel/dimension limits, alpha/EXIF metadata, SHA-256, symlink rejection, and stable single-snapshot source reads.
 - Latest verified CI run #116: 59 tests passed; Run Manifest image preflight integration and Olimp Product Truth fixture validation passed.
 - Semantic LLM evaluations and actual image-render QA are not yet certified.
+- Full order orchestration, human approval interface, provider adapters, deterministic composition, and release packaging are not yet implemented.
 
 ## Phase 0 — Foundation
 Acceptance: structural tests and Product Truth fixture validation pass.
@@ -65,7 +67,7 @@ Acceptance: deterministic local tests; failed/missing gates prevent forward tran
 Acceptance: semantic score mean >=90, no case <85, zero critical failures; human review passes actual renders.
 
 ## Next execution sequence
-1. Complete event-ledger hardening: schema-validate historical rows, enforce run-ID consistency, add hash-chain integrity, manifest projection, and crash/concurrency tests.
+1. Implement deterministic read-only manifest projection from the hash-chained ledger; add process-level concurrency and crash-recovery tests.
 2. Harden image preflight with color-profile and malformed-metadata adversarial cases; keep platform export rules separate.
 3. Add export preflight against current, officially sourced Uzum requirements.
 4. Add provider capability registry data model and request ledger with idempotency/UNKNOWN handling.
