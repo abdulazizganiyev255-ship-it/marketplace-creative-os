@@ -86,6 +86,23 @@ class RunManifestValidatorTests(unittest.TestCase):
             Image.new("RGB", (256, 256), "white").save(image_path, format="PNG")
             result = inspect_image(image_path)
             data = valid_manifest()
+            for name, payload in {
+                "product-truth.json": b"truth",
+                "conversion-map.json": b"map",
+                "style-lock.json": b"style",
+                "gallery-plan.json": b"plan"
+            }.items():
+                (root / name).write_bytes(payload)
+            for key, name in {
+                "product_truth": "product-truth.json",
+                "conversion_map": "conversion-map.json",
+                "style_lock": "style-lock.json",
+                "gallery_plan": "gallery-plan.json"
+            }.items():
+                data["artifacts"][key]["sha256"] = hashlib.sha256((root / name).read_bytes()).hexdigest()
+            for approval in data["approvals"]:
+                if approval["scope"] in {"plan", "paid_generation"}:
+                    approval["plan_sha256"] = data["artifacts"]["gallery_plan"]["sha256"]
             asset = data["assets"][0]
             asset.update({
                 "path": "source.png", "sha256": result["sha256"],
