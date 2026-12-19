@@ -50,3 +50,6 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate Olimp product truth fixture
         run: python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-truth.json
+
+      - name: Validate provider capability registry
+        run: python scripts/validate_provider_registry.py examples/provider-capability-registry.example.json
