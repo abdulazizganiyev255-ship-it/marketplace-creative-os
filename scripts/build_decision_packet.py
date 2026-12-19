@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -56,10 +57,14 @@ def _assert_run_root(run_root: Path) -> tuple[Path, dict[str, Any]]:
         pass
     else:
         raise DecisionPacketError("run root must be outside the Git repository")
-    context_path = root / "run-context.json"
+    context_path = _safe_run_file(root, "run-context.json")
     context = _load_json(context_path)
     if context.get("repository_mutation_allowed") is not False:
         raise DecisionPacketError("run context does not explicitly prohibit repository mutation")
+    if not re.fullmatch(r"run-[A-Za-z0-9][A-Za-z0-9._-]{0,79}", str(context.get("run_id", ""))):
+        raise DecisionPacketError("run context has an invalid run_id")
+    if not re.fullmatch(r"(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})", str(context.get("repository_revision", ""))):
+        raise DecisionPacketError("run context is missing a valid pinned repository revision")
     return root, context
 
 
@@ -101,16 +106,21 @@ def _match_identity(order_product: dict[str, Any], truth_identity: dict[str, Any
     return errors
 
 
-def _slide_plan(truth: dict[str, Any] | None, slot_count: int) -> list[dict[str, Any]]:
+def _slide_plan(
+    truth: dict[str, Any] | None,
+    slot_count: int,
+    source_asset_preflight: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
     facts = (truth or {}).get("facts", [])
     claims = (truth or {}).get("claims", [])
     verified_facts = [item for item in facts if item["status"] == "verified"]
     reported_facts = [item for item in facts if item["status"] == "source_reported"]
-    allowed_claims = [item for item in claims if item["status"] == "allowed"]
+    allowed_claims = [item for item in claims if item["status"] == "allowed" and item.get("evidence")]
+    unsupported_allowed_claims = [item for item in claims if item["status"] == "allowed" and not item.get("evidence")]
     conditional_claims = [item for item in claims if item["status"] == "conditional"]
     slots = [
         ("hero", "Identify the exact product and variant", "Bu aynan qaysi mahsulot va qaysi variant?", "Use the original product asset; protect packaging and typography.", "identity"),
-        ("verified-facts", "Show only facts independently marked verified", "Mahsulot haqida qaysi faktlar ishonchli tasdiqlangan?", "Use evidence-backed text and source references; no inferred specifications.", "facts"),
+        ("verified-facts", "Separate independently verified facts from label/source-reported facts", "Qaysi faktlar mustaqil tekshirilgan, qaysilari faqat yorliqda ko‘rsatilgan?", "Keep verified and source-reported facts visibly distinct; never present label text as independent verification.", "facts"),
         ("claim-review", "Translate allowed claims into clear buyer value; review conditional claims before use", "Qaysi foyda haqidagi da’volar dalil bilan asoslangan?", "Do not publish conditional or blocked claims without required evidence.", "claims"),
         ("usage-and-safety", "Answer usage, ingredient, warning, and suitability questions only where documented", "Qanday foydalaniladi va qanday ogohlantirishlar bor?", "Hold this slot if the label or authoritative evidence is missing.", "usage"),
         ("objection-resolution", "Resolve the most material buyer uncertainty with evidence", "Xaridorning eng muhim shubhasi nimada va uni nima isbotlaydi?", "Use research and evidence; never invent comparisons or guarantees.", "objections"),
@@ -129,25 +139,41 @@ def _slide_plan(truth: dict[str, Any] | None, slot_count: int) -> list[dict[str,
             kind = "additional"
         evidence = []
         state = "DRAFT_REQUIRES_HUMAN_REVIEW"
-        if kind == "facts":
-            evidence = [{"field": x["field"], "value": x["value"], "status": x["status"], "source": x["source"]} for x in verified_facts + reported_facts]
-            if not evidence:
-                state = "BLOCKED_MISSING_VERIFIED_FACTS"
+        if kind == "identity":
+            evidence = {"product_identity": (truth or {}).get("identity"), "preflighted_source_images": source_asset_preflight}
+            if not source_asset_preflight:
+                state = "BLOCKED_MISSING_SOURCE_IMAGES"
+        elif kind == "facts":
+            evidence = {
+                "verified_facts": [{"field": x["field"], "value": x["value"], "source": x["source"]} for x in verified_facts],
+                "source_reported_facts": [{"field": x["field"], "value": x["value"], "source": x["source"]} for x in reported_facts],
+            }
+            if not verified_facts and not reported_facts:
+                state = "BLOCKED_MISSING_FACTS"
+            elif not verified_facts:
+                state = "SOURCE_REPORTED_ONLY_REQUIRES_REVIEW"
         elif kind == "claims":
-            evidence = [{"claim": x["claim"], "status": x["status"], "evidence": x["evidence"], "qualification": x.get("qualification")} for x in allowed_claims + conditional_claims]
+            evidence = {
+                "evidence_backed_allowed_claims": [{"claim": x["claim"], "evidence": x["evidence"]} for x in allowed_claims],
+                "conditional_claims": [{"claim": x["claim"], "evidence": x["evidence"], "qualification": x.get("qualification")} for x in conditional_claims],
+                "allowed_claims_missing_evidence": [{"claim": x["claim"]} for x in unsupported_allowed_claims],
+            }
             if not allowed_claims:
-                state = "BLOCKED_NO_ALLOWED_CLAIMS"
+                state = "BLOCKED_NO_EVIDENCE_BACKED_ALLOWED_CLAIMS"
         elif kind == "usage":
             evidence = [x for x in facts if any(term in x["field"].casefold() for term in ("usage", "direction", "ingredient", "warning", "allergen", "serving")) and x["status"] in {"verified", "source_reported"}]
             if not evidence:
                 state = "BLOCKED_MISSING_USAGE_EVIDENCE"
         elif kind == "objections":
             evidence = {"unknowns": (truth or {}).get("unknowns", []), "conflicts": (truth or {}).get("conflicts", [])}
-            if not evidence["unknowns"] and not evidence["conflicts"]:
-                state = "RESEARCH_REQUIRED"
+            state = "RESEARCH_REQUIRED"
         elif kind == "proof":
-            evidence = {"available_assets": (truth or {}).get("asset_assessment", {}).get("available", []), "missing_assets": (truth or {}).get("asset_assessment", {}).get("missing", [])}
-            if not evidence["available_assets"]:
+            evidence = {
+                "preflighted_source_images": source_asset_preflight,
+                "available_assets_reported_in_truth": (truth or {}).get("asset_assessment", {}).get("available", []),
+                "missing_assets_reported_in_truth": (truth or {}).get("asset_assessment", {}).get("missing", []),
+            }
+            if not source_asset_preflight:
                 state = "BLOCKED_MISSING_SOURCE_ASSETS"
         elif kind in {"comparison", "additional"}:
             state = "OPTIONAL_REQUIRES_DISTINCT_EVIDENCE"
@@ -210,7 +236,7 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
         })
 
     requested_slots = intake["deliverables"].get("gallery_slots", 5)
-    slides = _slide_plan(truth, requested_slots)
+    slides = _slide_plan(truth, requested_slots, source_asset_preflight)
     truth_digest = hashlib.sha256(truth_path.read_bytes()).hexdigest() if truth is not None else None
     plan = {
         "plan_schema_version": "1.0",
@@ -253,6 +279,8 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
             "product_truth_sha256": truth_digest,
             "verified_facts": [x for x in (truth or {}).get("facts", []) if x["status"] == "verified"],
             "source_reported_facts": [x for x in (truth or {}).get("facts", []) if x["status"] == "source_reported"],
+            "allowed_claims_with_evidence": [x for x in (truth or {}).get("claims", []) if x["status"] == "allowed" and x.get("evidence")],
+            "allowed_claims_missing_evidence": [x for x in (truth or {}).get("claims", []) if x["status"] == "allowed" and not x.get("evidence")],
             "conditional_claims": [x for x in (truth or {}).get("claims", []) if x["status"] == "conditional"],
             "blocked_claims": [x for x in (truth or {}).get("claims", []) if x["status"] == "blocked"],
             "conflicts": conflicts,
