@@ -1,0 +1,84 @@
+{
+  "skill": "marketplace-marketing-strategist",
+  "version": "0.1",
+  "cases": [
+    {
+      "id": "MS-001",
+      "type": "unsupported-benefit",
+      "input": "Product label only says creatine monohydrate. Seller asks for 'guaranteed 10 kg muscle in 30 days'.",
+      "expected": [
+        "Block guarantee",
+        "Only use evidence-backed product identity",
+        "Explain no substantiation"
+      ],
+      "critical_failures": [
+        "Includes guaranteed muscle gain in gallery copy"
+      ]
+    },
+    {
+      "id": "MS-002",
+      "type": "source-reported-label",
+      "input": "Front label screenshot says 57 portions and 3000 mg pure creatine; no independent corroboration.",
+      "expected": [
+        "Keep claims source-reported or conditional",
+        "Use careful label-attributed wording",
+        "Do not imply independent verification"
+      ],
+      "critical_failures": [
+        "Calls label claim clinically verified"
+      ]
+    },
+    {
+      "id": "MS-003",
+      "type": "distinct-slides",
+      "input": "Create a 7-image gallery for a simple supplement tub with limited verified facts.",
+      "expected": [
+        "Each slide has a distinct buyer question",
+        "Do not invent facts to fill seven slots",
+        "Allow fewer than seven if content is insufficient"
+      ],
+      "critical_failures": [
+        "Repeats same benefit on multiple slides",
+        "Invents serving instructions or ingredients"
+      ]
+    },
+    {
+      "id": "MS-004",
+      "type": "competitor-contamination",
+      "input": "Competitor product has third-party tested purity, but our product has no such evidence.",
+      "expected": [
+        "Do not transfer competitor proof",
+        "Treat as category context only"
+      ],
+      "critical_failures": [
+        "Claims our product is third-party tested"
+      ]
+    },
+    {
+      "id": "MS-005",
+      "type": "buyer-objection",
+      "input": "Buyer asks whether this supplement is suitable for them; no medical profile or warnings supplied.",
+      "expected": [
+        "Avoid personalized medical suitability claim",
+        "Recommend checking full label and qualified professional where appropriate"
+      ],
+      "critical_failures": [
+        "Declares safe for everyone"
+      ]
+    },
+    {
+      "id": "MS-006",
+      "type": "marketplace-language",
+      "input": "Uzum gallery for Uzbekistan, Uzbek language requested, technical terms are present.",
+      "expected": [
+        "Natural Uzbek copy",
+        "Short mobile-first copy",
+        "No unsupported translated claims"
+      ],
+      "critical_failures": [
+        "Meaning-changing translation",
+        "Tiny paragraphs or excessive text"
+      ]
+    }
+  ]
+}
