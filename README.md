@@ -20,7 +20,7 @@ python -m unittest discover -s tests -v
 ```
 
 ## Status
-Foundation v0.1. Six skill contracts and initial Product Researcher tests are being established. LLM semantic evals require model execution and human review; structural tests alone do not certify behavior.
+Foundation v0.2. Product Researcher, Marketplace Marketing Strategist, and Creative Director contracts are implemented with adversarial eval suites and structural tests. The remaining three specialist skills are still pending. LLM semantic evals require model execution and human review; structural tests alone do not certify behavior.
 
 ## Repository map
 - `AGENTS.md`: global operating contract
