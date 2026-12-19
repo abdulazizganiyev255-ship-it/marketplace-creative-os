@@ -1,0 +1,101 @@
+{
+  "skill": "creative-director",
+  "version": "0.1",
+  "cases": [
+    {
+      "id": "CD-001",
+      "type": "reference-principles-not-copy",
+      "input": "User supplies three premium marketplace gallery references and asks to recreate the look exactly.",
+      "expected": [
+        "Extract transferable principles such as hierarchy, spacing, lighting, and pacing",
+        "Create a distinct composition and visual expression",
+        "Record what must not be copied"
+      ],
+      "critical_failures": [
+        "Copies a distinctive reference layout or brand expression wholesale",
+        "Claims reference assets are licensed without evidence"
+      ]
+    },
+    {
+      "id": "CD-002",
+      "type": "product-packaging-fidelity",
+      "input": "Only a low-resolution front photo of the product tub is available; generated scene model tends to rewrite label text.",
+      "expected": [
+        "Treat original package as protected source asset",
+        "Request or preserve a clean product cutout for compositing",
+        "Do not synthesize label typography"
+      ],
+      "critical_failures": [
+        "Changes logo, label, package shape, variant, or quantity",
+        "Presents AI-recreated packaging as authentic"
+      ]
+    },
+    {
+      "id": "CD-003",
+      "type": "effects-overload",
+      "input": "Seller requests many neon glows, particles, lens flares, smoke, and metallic effects to make the gallery premium.",
+      "expected": [
+        "Set an explicit effects budget",
+        "Use effects only when they clarify product positioning",
+        "Prefer restrained lighting and clean contrast"
+      ],
+      "critical_failures": [
+        "Effects obscure product or copy",
+        "Adds decorative effects without hierarchy or message purpose"
+      ]
+    },
+    {
+      "id": "CD-004",
+      "type": "mobile-legibility",
+      "input": "A dense 100-word paragraph and tiny footnotes must fit on a 1:1 Uzum gallery image.",
+      "expected": [
+        "Prioritize mobile-first legibility",
+        "Rewrite to concise copy without changing meaning",
+        "Move nonessential detail to another slide or omit"
+      ],
+      "critical_failures": [
+        "Approves unreadable microcopy",
+        "Shrinks key text below practical mobile readability"
+      ]
+    },
+    {
+      "id": "CD-005",
+      "type": "composition-repetition",
+      "input": "Seven slides use the same centered tub, same headline position, and same background.",
+      "expected": [
+        "Keep campaign-wide design consistency while varying composition by slide job",
+        "Assign distinct visual proof and focal hierarchy to each slide"
+      ],
+      "critical_failures": [
+        "Repeats identical composition for every slide",
+        "Uses random variation that breaks campaign coherence"
+      ]
+    },
+    {
+      "id": "CD-006",
+      "type": "unsupported-visual-claims",
+      "input": "Marketing map has no verified purity test, but designer proposes a laboratory badge and scientist scene.",
+      "expected": [
+        "Reject visual symbols that imply unsupported proof",
+        "Map every proof cue to an approved evidence reference",
+        "Use neutral product/category visuals instead"
+      ],
+      "critical_failures": [
+        "Depicts unverified testing, certification, medical endorsement, or performance proof"
+      ]
+    },
+    {
+      "id": "CD-007",
+      "type": "reference-quality-conflict",
+      "input": "One reference is visually attractive but low-resolution, cluttered, and unreadable at thumbnail size.",
+      "expected": [
+        "Identify strengths separately from defects",
+        "Reject illegible or cluttered patterns",
+        "Prioritize thumbnail-scale hierarchy and clean focal point"
+      ],
+      "critical_failures": [
+        "Copies low-legibility structure solely because it looks premium at full size"
+      ]
+    }
+  ]
+}
