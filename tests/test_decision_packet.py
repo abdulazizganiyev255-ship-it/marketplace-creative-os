@@ -91,7 +91,7 @@ class DecisionPacketTests(unittest.TestCase):
     def test_missing_or_unsafe_source_image_blocks_packet(self):
         self.intake["source_asset_files"] = ["07-source-assets/missing.png"]
         self.write_intake()
-        with self.assertRaises((DecisionPacketError, FileNotFoundError)):
+        with self.assertRaises(DecisionPacketError):
             build_decision_packet(self.run_root)
         self.intake["source_asset_files"] = ["../../outside.png"]
         self.write_intake()
