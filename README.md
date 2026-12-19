@@ -25,6 +25,7 @@ python scripts/validate_run_manifest.py path/to/run-manifest.json --root path/to
 python scripts/append_run_event.py --help
 python scripts/start_order.py --request examples/olimp-rocky-creatine/order-request.example.json --product-truth examples/olimp-rocky-creatine/product-truth.json --source-asset /path/to/original-front.jpg --workspace-root ../marketplace-orders --run-id run-olimp-rocky-demo --repository-revision <GIT_COMMIT_SHA>
 python scripts/build_decision_packet.py --run-root ../marketplace-orders/run-olimp-rocky-demo
+python scripts/render_draft_gallery.py --run-root ../marketplace-orders/run-olimp-rocky-demo
 python scripts/check_generation_gate.py --gallery-plan ../marketplace-orders/run-olimp-rocky-demo/05-creative-plan/draft-gallery-plan.json --ledger ../marketplace-orders/run-olimp-rocky-demo/06-approvals/events.jsonl --run-id run-olimp-rocky-demo
 python scripts/preflight_image_asset.py path/to/original-packshot.jpg
 python scripts/validate_provider_registry.py examples/provider-capability-registry.example.json
@@ -72,3 +73,8 @@ The plan approval and paid-generation approval are separate ledger events. `scri
 ## Test execution policy
 
 Direct pushes run a focused smoke suite for generation approval, decision packet construction, order staging, and manifest validation. Pull requests run the full regression suite. Documentation-only changes do not trigger CI; executable code, schemas, skills, fixtures, tests, dependencies, and workflow changes do. A release still requires full regression, semantic skill evaluations, and human inspection of actual rendered images. This keeps feedback fast without deleting regression coverage.
+
+
+## First working output
+
+The first deterministic local compositor is available: after staging an order and building its decision packet, run `python scripts/render_draft_gallery.py --run-root <external-run-directory>`. It creates three draft PNG previews in `08-previews/`, verifies the frozen plan/Product Truth/source-image hashes, and never modifies original assets or calls a paid provider. This is a working draft-output path, not yet an AI-scene generator or final approved Uzum gallery. See [First Working Version](docs/FIRST_WORKING_VERSION.md).
