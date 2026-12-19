@@ -22,12 +22,13 @@ python -m unittest discover -s tests -v
 python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-truth.json
 python scripts/validate_run_manifest.py path/to/run-manifest.json
 python scripts/validate_run_manifest.py path/to/run-manifest.json --root path/to/run --verify-files
+python scripts/append_run_event.py --help
 ```
 
 ## Current status
 All six specialist skills have 48 adversarial eval cases: Product Researcher (7), Marketing Strategist (6), Creative Director (9), Image Generation Engineer (10), Product Fidelity & Compositor (8), and Elite Visual Auditor (8). Research-derived hardening adds provider capability and paid-call safety, dimension-aware compositing, occlusion checks, prompt adherence, interaction affordance, production-route selection, and marketplace-specific compliance evidence. External repository research, license checks, and adopt/adapt/reject decisions are documented in `docs/EXTERNAL_REPOSITORY_RESEARCH.md`.
 
-Run Manifest v1.0 schema and validator cover Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable source assets, plan-hash-bound approvals, generation provenance, unique event IDs, asset lineage, path safety, and optional file hash/size checks.
+Run Manifest v1.0 schema and validator cover Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable source assets, plan-hash-bound approvals, generation provenance, unique event IDs, asset lineage, path safety, and optional file hash/size checks. Approval history is now recorded separately in an append-only JSONL ledger with schema validation, plan-hash binding, duplicate rejection, corruption fail-closed behavior, OS-level writer locking, and fsync.
 
 Latest verified code CI run #50451341207: 33 tests passed and Olimp Product Truth fixture validation passed. Semantic execution of the 48 adversarial cases and actual rendered-image reviews are not yet complete. Semantic evals and actual rendered-image reviews remain separate release requirements.
 
