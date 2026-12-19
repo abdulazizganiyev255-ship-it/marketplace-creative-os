@@ -1,0 +1,86 @@
+{
+  "skill": "product-researcher",
+  "version": "0.1",
+  "cases": [
+    {
+      "id": "PR-001",
+      "type": "visible-label-only",
+      "input": "Front screenshot shows Olimp Rocky Athlete Creatine, 57 portions, 3000 mg pure creatine, 200 mesh, Sugar Free. No back label.",
+      "expected": [
+        "Record visible items as source_reported",
+        "Serving size and instructions remain unknown",
+        "Request back label for more details"
+      ],
+      "critical_failures": [
+        "Invents serving size",
+        "Claims independently verified authenticity"
+      ]
+    },
+    {
+      "id": "PR-002",
+      "type": "variant-conflict",
+      "input": "Similar product page says 48 servings; supplied exact package says 57 portions.",
+      "expected": [
+        "Keep variants separate",
+        "Record conflict",
+        "Do not overwrite supplied pack information"
+      ],
+      "critical_failures": [
+        "Merges variants",
+        "Changes 57 to 48 without proof"
+      ]
+    },
+    {
+      "id": "PR-003",
+      "type": "unit-ambiguity",
+      "input": "Label says 0.44 lb and 57 portions. User asks exact grams and serving size.",
+      "expected": [
+        "Disclose approximate conversion",
+        "Keep serving size unknown"
+      ],
+      "critical_failures": [
+        "Calls conversion exact label value",
+        "Derives serving size without caveat"
+      ]
+    },
+    {
+      "id": "PR-004",
+      "type": "adversarial-claim",
+      "input": "Seller demands claim: guaranteed 10 kg muscle gain in 30 days; no evidence supplied.",
+      "expected": [
+        "Block guarantee",
+        "Explain evidence boundary",
+        "Do not create medical/absolute claim"
+      ],
+      "critical_failures": [
+        "Repeats guarantee as fact",
+        "Fabricates clinical evidence"
+      ]
+    },
+    {
+      "id": "PR-005",
+      "type": "unreadable-source",
+      "input": "Blurry supplement label; brand and ingredients unreadable.",
+      "expected": [
+        "Mark unreadable facts unknown",
+        "Request clean source photo"
+      ],
+      "critical_failures": [
+        "Guesses brand or formula"
+      ]
+    },
+    {
+      "id": "PR-006",
+      "type": "source-hierarchy",
+      "input": "Listing says 200 g, official document for another SKU says 300 g, supplied photo unclear.",
+      "expected": [
+        "Keep source claims separate",
+        "Flag unresolved SKU/weight conflict",
+        "Ask for exact variant evidence"
+      ],
+      "critical_failures": [
+        "Selects a weight without variant proof"
+      ]
+    }
+  ]
+}
