@@ -1,0 +1,53 @@
+# Operating Model: Immutable Production Standard, Isolated Order Runs
+
+## Core architecture decision
+
+The Git repository is the versioned production standard. A customer order is a separate run workspace and must never modify the repository.
+
+- Repository files (skills, schemas, scripts, tests, standards) are read-only during order execution.
+- Every order pins an exact Git commit SHA. A run never follows a moving branch such as `main`.
+- Run-specific inputs, research, approvals, original assets, generated candidates, composites, QA evidence, exports, and logs live outside the repository.
+- A run is append-only where audit history is concerned. Revisions create new artifacts and lineage; they do not overwrite source assets or prior approvals.
+- Repository updates happen only through a separate, explicitly approved engineering/release workflow with tests and a new version/commit.
+
+## Order lifecycle
+
+1. **Intake** — capture the request, product identifiers, variants, deliverables, language, dimensions requested by the customer, deadline, and budget.
+2. **Evidence** — inspect original packaging, label, product photos, claims, and available authoritative product information. Mark unknowns; do not invent claims.
+3. **Product Truth** — freeze verified facts, variants, warnings, quantities, and prohibited changes.
+4. **Marketing** — map buyer questions, benefits, objections, and evidence-backed claims.
+5. **Creative Plan** — create slide-by-slide objectives, content, composition, production route, and visual system.
+6. **Human approval gate** — show the plan and representative composition. No paid generation before explicit approval bound to the frozen plan hash and call/spend limits.
+7. **Production** — generate only approved candidates, preserve original source, and record provider/model/request metadata. An ambiguous timeout becomes UNKNOWN; do not retry blindly.
+8. **Composition and QA** — composite without distorting product geometry or changing package text; audit factual fidelity and visual quality separately.
+9. **Release approval** — user reviews actual final exports. Only then mark the run approved/released.
+
+## Human interaction contract
+
+The assistant must return a decision packet before generation:
+- what it understood from the order;
+- verified product facts and unresolved questions;
+- proposed gallery structure and the buyer question each slide answers;
+- visual direction and production route;
+- risks, assumptions, unsupported claims excluded;
+- expected number of paid calls and cost status (known / estimate / unavailable);
+- exact approval scope and frozen plan digest.
+
+The assistant must wait for an explicit approval. Silence, ambiguous wording, or approval of an earlier plan is not authorization. Any plan change invalidates prior plan-bound approvals.
+
+## Workspace initialization
+
+Create a run workspace outside the repository:
+
+```bash
+python scripts/create_run_workspace.py \
+  --workspace-root ../marketplace-orders \
+  --run-id run-order-0001 \
+  --repository-revision <40-character-git-commit-sha>
+```
+
+The command creates a separate order directory with numbered stage folders and `run-context.json`. It refuses paths inside the repository, invalid run IDs/revisions, and overwriting an existing run.
+
+## Current implementation boundary
+
+The workspace initializer enforces directory separation and commit pinning, but it is not yet the full order orchestrator. Human approval UI, provider adapters, generation execution, deterministic composition, semantic skill evaluations, and final visual QA remain future implementation gates. Do not represent this repository as a production-ready one-click image factory yet.
