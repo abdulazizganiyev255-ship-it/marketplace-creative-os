@@ -50,7 +50,7 @@ python scripts/start_order.py \
   --repository-revision <40-character-git-commit-sha>
 ```
 
-Repeat `--source-asset` for every original product image. The command preserves the submitted request bytes, validates the intake and Product Truth, checks product identity, copies images without editing them, rechecks their SHA-256 after copying, and refuses repository-internal paths, symlinks, and run overwrites. The lower-level `create_run_workspace.py` remains available for manual runs.
+Repeat `--source-asset` for every original product image. The command preserves the submitted request bytes, validates the intake and Product Truth, checks product identity, copies images without editing them, rechecks their SHA-256 after copying, and refuses repository-internal paths, symlinks, case-insensitive filename collisions, unavailable Git commits, and run overwrites. The lower-level `create_run_workspace.py` remains available for manual runs.
 
 ## Deterministic decision packet
 
