@@ -41,6 +41,11 @@ class RunManifestValidatorTests(unittest.TestCase):
     def test_accepts_valid_manifest(self):
         self.assertEqual(validate_manifest(valid_manifest()), [])
 
+    def test_rejects_ready_state_without_original_product_asset(self):
+        data = valid_manifest()
+        data["assets"] = []
+        self.assertTrue(validate_manifest(data))
+
     def test_rejects_duplicate_asset_ids_and_dangling_lineage(self):
         data = valid_manifest()
         data["assets"].append({
@@ -63,12 +68,14 @@ class RunManifestValidatorTests(unittest.TestCase):
             for name, payload in {
                 "product-truth.json": b"truth",
                 "conversion-map.json": b"map",
-                "style-lock.json": b"style"
+                "style-lock.json": b"style",
+                "gallery-plan.json": b"plan"
             }.items():
                 (root / name).write_bytes(payload)
             data["artifacts"]["product_truth"]["sha256"] = hashlib.sha256(b"truth").hexdigest()
             data["artifacts"]["conversion_map"]["sha256"] = hashlib.sha256(b"map").hexdigest()
             data["artifacts"]["style_lock"]["sha256"] = hashlib.sha256(b"style").hexdigest()
+            data["artifacts"]["gallery_plan"]["sha256"] = hashlib.sha256(b"plan").hexdigest()
             data["assets"][0].update({
                 "path": "assets/source.png",
                 "sha256": hashlib.sha256(b"real").hexdigest(),
