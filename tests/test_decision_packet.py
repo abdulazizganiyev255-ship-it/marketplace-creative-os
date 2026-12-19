@@ -58,7 +58,7 @@ class DecisionPacketTests(unittest.TestCase):
         self.assertFalse(packet["approval_gate"]["generation_allowed"])
         self.assertEqual(packet["approval_gate"]["authorized_call_limit"], 0)
         self.assertEqual(plan["slot_count"], 5)
-        expected_plan_bytes = (json.dumps(plan, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+        expected_plan_bytes = (json.dumps(plan, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         self.assertEqual(packet["draft_gallery_plan_sha256"], hashlib.sha256(expected_plan_bytes).hexdigest())
 
     def test_product_truth_generates_evidence_bounded_packet(self):
