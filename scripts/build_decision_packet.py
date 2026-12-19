@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Build a deterministic, evidence-bounded decision packet for one isolated order run."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parents[1]
+INTAKE_SCHEMA = ROOT / "schemas" / "order-intake.schema.json"
+TRUTH_SCHEMA = ROOT / "schemas" / "product-truth.schema.json"
+
+
+class DecisionPacketError(ValueError):
+    """Raised when order inputs are unsafe, inconsistent, or invalid."""
+
+
+def _canonical(value: Any) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _digest(value: Any) -> str:
+    return hashlib.sha256(_canonical(value)).hexdigest()
+
+
+def _load_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise DecisionPacketError(f"cannot read valid JSON from {path}: {exc}") from exc
+
+
+def _schema_errors(data: Any, schema_path: Path) -> list[str]:
+    schema = _load_json(schema_path)
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    return [
+        f"{list(error.absolute_path) or ['<root>']}: {error.message}"
+        for error in sorted(validator.iter_errors(data), key=lambda item: list(item.absolute_path))
+    ]
+
+
+def _assert_run_root(run_root: Path) -> tuple[Path, dict[str, Any]]:
+    root = run_root.expanduser().resolve(strict=True)
+    repository = ROOT.resolve(strict=True)
+    try:
+        root.relative_to(repository)
+    except ValueError:
+        pass
+    else:
+        raise DecisionPacketError("run root must be outside the Git repository")
+    context_path = root / "run-context.json"
+    context = _load_json(context_path)
+    if context.get("repository_mutation_allowed") is not False:
+        raise DecisionPacketError("run context does not explicitly prohibit repository mutation")
+    return root, context
+
+
+def _safe_run_file(root: Path, relative: str) -> Path:
+    candidate = (root / relative).resolve(strict=True)
+    try:
+        candidate.relative_to(root)
+    except ValueError as exc:
+        raise DecisionPacketError(f"input path escapes run workspace: {relative}") from exc
+    if not candidate.is_file() or candidate.is_symlink():
+        raise DecisionPacketError(f"input must be a regular non-symlink file: {relative}")
+    return candidate
+
+
+def _match_identity(order_product: dict[str, Any], truth_identity: dict[str, Any]) -> list[str]:
+    errors = []
+    pairs = (("brand", "brand"), ("name", "product"), ("variant", "variant"), ("sku", "sku"))
+    for order_key, truth_key in pairs:
+        expected = order_product.get(order_key)
+        actual = truth_identity.get(truth_key)
+        if expected and actual and str(expected).strip().casefold() != str(actual).strip().casefold():
+            errors.append(f"product identity mismatch: intake {order_key}={expected!r}, Product Truth {truth_key}={actual!r}")
+    return errors
+
+
+def _slide_plan(truth: dict[str, Any] | None, slot_count: int) -> list[dict[str, Any]]:
+    facts = (truth or {}).get("facts", [])
+    claims = (truth or {}).get("claims", [])
+    verified_facts = [item for item in facts if item["status"] == "verified"]
+    reported_facts = [item for item in facts if item["status"] == "source_reported"]
+    allowed_claims = [item for item in claims if item["status"] == "allowed"]
+    conditional_claims = [item for item in claims if item["status"] == "conditional"]
+    slots = [
+        ("hero", "Identify the exact product and variant", "Bu aynan qaysi mahsulot va qaysi variant?", "Use the original product asset; protect packaging and typography.", "identity"),
+        ("verified-facts", "Show only facts independently marked verified", "Mahsulot haqida qaysi faktlar ishonchli tasdiqlangan?", "Use evidence-backed text and source references; no inferred specifications.", "facts"),
+        ("claim-review", "Translate allowed claims into clear buyer value; review conditional claims before use", "Qaysi foyda haqidagi da’volar dalil bilan asoslangan?", "Do not publish conditional or blocked claims without required evidence.", "claims"),
+        ("usage-and-safety", "Answer usage, ingredient, warning, and suitability questions only where documented", "Qanday foydalaniladi va qanday ogohlantirishlar bor?", "Hold this slot if the label or authoritative evidence is missing.", "usage"),
+        ("objection-resolution", "Resolve the most material buyer uncertainty with evidence", "Xaridorning eng muhim shubhasi nimada va uni nima isbotlaydi?", "Use research and evidence; never invent comparisons or guarantees.", "objections"),
+        ("packaging-and-proof", "Show package details, quantity, variant, or authenticity evidence that can actually be inspected", "Qadoq, miqdor va variant bo‘yicha nimani tekshirish mumkin?", "Use real source photography; do not fabricate seals or certifications.", "proof"),
+        ("comparison", "Compare only against sourced, like-for-like specifications", "Muqobil mahsulotlardan farqi dalil bilan nimada?", "Omit if no comparable source data exists.", "comparison"),
+    ]
+    result = []
+    for index in range(slot_count):
+        if index < len(slots):
+            slug, objective, question, route, kind = slots[index]
+        else:
+            slug = f"buyer-question-{index + 1}"
+            objective = "Add only a distinct, evidence-backed buyer answer; otherwise omit this slot."
+            question = "Bu qo‘shimcha slayd xaridorning qaysi yangi savoliga javob beradi?"
+            route = "Do not create filler; require a distinct evidence-backed purpose."
+            kind = "additional"
+        evidence = []
+        state = "DRAFT_REQUIRES_HUMAN_REVIEW"
+        if kind == "facts":
+            evidence = [{"field": x["field"], "value": x["value"], "status": x["status"], "source": x["source"]} for x in verified_facts + reported_facts]
+            if not evidence:
+                state = "BLOCKED_MISSING_VERIFIED_FACTS"
+        elif kind == "claims":
+            evidence = [{"claim": x["claim"], "status": x["status"], "evidence": x["evidence"], "qualification": x.get("qualification")} for x in allowed_claims + conditional_claims]
+            if not allowed_claims:
+                state = "BLOCKED_NO_ALLOWED_CLAIMS"
+        elif kind == "usage":
+            evidence = [x for x in facts if any(term in x["field"].casefold() for term in ("usage", "direction", "ingredient", "warning", "allergen", "serving")) and x["status"] in {"verified", "source_reported"}]
+            if not evidence:
+                state = "BLOCKED_MISSING_USAGE_EVIDENCE"
+        elif kind == "objections":
+            evidence = {"unknowns": (truth or {}).get("unknowns", []), "conflicts": (truth or {}).get("conflicts", [])}
+            if not evidence["unknowns"] and not evidence["conflicts"]:
+                state = "RESEARCH_REQUIRED"
+        elif kind == "proof":
+            evidence = {"available_assets": (truth or {}).get("asset_assessment", {}).get("available", []), "missing_assets": (truth or {}).get("asset_assessment", {}).get("missing", [])}
+            if not evidence["available_assets"]:
+                state = "BLOCKED_MISSING_SOURCE_ASSETS"
+        elif kind in {"comparison", "additional"}:
+            state = "OPTIONAL_REQUIRES_DISTINCT_EVIDENCE"
+        result.append({
+            "slide_number": index + 1,
+            "slot_id": slug,
+            "objective": objective,
+            "buyer_question": question,
+            "production_constraint": route,
+            "status": state,
+            "evidence": evidence,
+            "copy_approved": False,
+        })
+    return result
+
+
+def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    root, context = _assert_run_root(run_root)
+    intake_path = _safe_run_file(root, "01-intake/order-request.json")
+    intake = _load_json(intake_path)
+    intake_errors = _schema_errors(intake, INTAKE_SCHEMA)
+    if intake_errors:
+        raise DecisionPacketError("invalid order intake: " + " | ".join(intake_errors))
+    if intake["run_id"] != context.get("run_id"):
+        raise DecisionPacketError("order intake run_id does not match run-context.json")
+
+    truth_path = root / "03-product-truth" / "product-truth.json"
+    truth = None
+    truth_errors: list[str] = []
+    if truth_path.exists():
+        truth_path = _safe_run_file(root, "03-product-truth/product-truth.json")
+        truth = _load_json(truth_path)
+        truth_errors = _schema_errors(truth, TRUTH_SCHEMA)
+        if truth_errors:
+            raise DecisionPacketError("invalid Product Truth: " + " | ".join(truth_errors))
+        identity_errors = _match_identity(intake["product"], truth["identity"])
+        if identity_errors:
+            raise DecisionPacketError(" | ".join(identity_errors))
+
+    requested_slots = intake["deliverables"].get("gallery_slots", 5)
+    slides = _slide_plan(truth, requested_slots)
+    truth_digest = _digest(truth) if truth is not None else None
+    plan = {
+        "plan_schema_version": "1.0",
+        "run_id": intake["run_id"],
+        "marketplace": intake["marketplace"],
+        "locale": intake["locale"],
+        "product": intake["product"],
+        "gallery_strategy": "one primary buyer question per slide; no filler slides",
+        "slot_count": requested_slots,
+        "slot_count_source": "customer_request" if "gallery_slots" in intake["deliverables"] else "system_default_5",
+        "slides": slides,
+        "source_digests": {
+            "order_intake_sha256": hashlib.sha256(intake_path.read_bytes()).hexdigest(),
+            "product_truth_sha256": truth_digest,
+        },
+        "generation_authorized": False,
+    }
+    plan_digest = _digest(plan)
+    conflicts = (truth or {}).get("conflicts", [])
+    unknowns = (truth or {}).get("unknowns", [])
+    asset_assessment = (truth or {}).get("asset_assessment", {"available": [], "missing": ["Product Truth and source assets not supplied"], "fidelity_risks": []})
+    packet = {
+        "packet_schema_version": "1.0",
+        "run_id": intake["run_id"],
+        "decision_status": "READY_FOR_HUMAN_REVIEW" if truth is not None else "BLOCKED_MISSING_PRODUCT_TRUTH",
+        "order_summary": {
+            "customer_brief": intake["customer_brief"],
+            "product": intake["product"],
+            "marketplace": intake["marketplace"],
+            "locale": intake["locale"],
+            "deliverables": intake["deliverables"],
+            "budget": intake["budget"],
+            "constraints": intake.get("constraints", []),
+        },
+        "evidence_status": {
+            "product_truth_present": truth is not None,
+            "product_truth_sha256": truth_digest,
+            "verified_facts": [x for x in (truth or {}).get("facts", []) if x["status"] == "verified"],
+            "source_reported_facts": [x for x in (truth or {}).get("facts", []) if x["status"] == "source_reported"],
+            "conditional_claims": [x for x in (truth or {}).get("claims", []) if x["status"] == "conditional"],
+            "blocked_claims": [x for x in (truth or {}).get("claims", []) if x["status"] == "blocked"],
+            "conflicts": conflicts,
+            "unknowns": unknowns,
+            "asset_assessment": asset_assessment,
+        },
+        "recommended_decisions": [
+            {"decision": "gallery_size", "value": requested_slots, "rationale": "Use the requested count; default is five purposeful slots, not a forced seven-image template."},
+            {"decision": "claim_policy", "value": "verified_and_source_reported_facts_only; conditional_claims_require_review", "rationale": "Do not convert unknown or conditional facts into definitive marketing copy."},
+            {"decision": "product_identity", "value": "preserve_original_packaging", "rationale": "Never regenerate, distort, or rewrite product-defining packaging details."},
+            {"decision": "production_spend", "value": "zero_before_explicit_approval", "rationale": "This packet is planning-only; no provider calls are made."},
+        ],
+        "draft_gallery_plan": plan,
+        "draft_gallery_plan_sha256": plan_digest,
+        "approval_gate": {
+            "plan_approved": False,
+            "paid_generation_approved": False,
+            "authorized_call_limit": 0,
+            "authorized_spend": 0,
+            "generation_allowed": False,
+            "required_user_action": "Review the evidence, resolve material unknowns, and explicitly approve this exact plan digest before any paid generation.",
+        },
+        "limitations": [
+            "This packet is deterministic and does not perform external product research.",
+            "Source-reported facts are not independently verified.",
+            "Uzum-specific image/export compliance remains NOT_ASSESSED until current official requirements are sourced.",
+            "No AI provider was called and no image was generated.",
+        ],
+    }
+    return packet, plan
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-root", required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        packet, plan = build_decision_packet(args.run_root)
+        root = args.run_root.expanduser().resolve(strict=True)
+        output_dir = root / "05-creative-plan"
+        output_dir.mkdir(mode=0o700, exist_ok=True)
+        packet_path = output_dir / "decision-packet.json"
+        plan_path = output_dir / "draft-gallery-plan.json"
+        for path in (packet_path, plan_path):
+            if path.exists() or path.is_symlink():
+                raise DecisionPacketError(f"refusing to overwrite existing decision artifact: {path.name}; create a new run revision")
+        packet_path.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except (OSError, DecisionPacketError) as exc:
+        print(f"BLOCKED: {exc}", file=sys.stderr)
+        return 2
+    print(f"DECISION PACKET: {packet_path}")
+    print(f"DRAFT PLAN SHA-256: {packet['draft_gallery_plan_sha256']}")
+    print(f"STATUS: {packet['decision_status']}")
+    print("PAID GENERATION: DISABLED")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
