@@ -1,6 +1,6 @@
 ---
 name: marketplace-marketing-strategist
-description: Converts an approved Product Truth Sheet and buyer research into a truthful, non-repetitive 5–7 image marketplace conversion narrative. Use after product research and before art direction.
+description: Converts an approved Product Truth Sheet and buyer research into a truthful, non-repetitive marketplace conversion narrative. Use after product research and before creative direction.
 ---
 
 # Marketplace Marketing Strategist
