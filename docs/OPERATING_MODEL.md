@@ -4,8 +4,9 @@
 
 The Git repository is the versioned production standard. A customer order is a separate run workspace and must never modify the repository.
 
-- Repository files (skills, schemas, scripts, tests, standards) are read-only during order execution.
+- Repository files (skills, schemas, scripts, tests, standards) are read-only during order execution. The production runner must mount the pinned repository snapshot read-only at the OS/container level; the workspace initializer alone does not enforce filesystem permissions.
 - Every order pins an exact Git commit SHA. A run never follows a moving branch such as `main`.
+- The runtime executes from that pinned, read-only snapshot and writes only to the external run workspace. It must not run package installs, formatters, generators, caches, or temporary-file writers against the pinned repository.
 - Run-specific inputs, research, approvals, original assets, generated candidates, composites, QA evidence, exports, and logs live outside the repository.
 - A run is append-only where audit history is concerned. Revisions create new artifacts and lineage; they do not overwrite source assets or prior approvals.
 - Repository updates happen only through a separate, explicitly approved engineering/release workflow with tests and a new version/commit.
