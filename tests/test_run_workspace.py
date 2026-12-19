@@ -33,8 +33,10 @@ class RunWorkspaceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repository = Path(tmp) / "repo"
             repository.mkdir()
+            forbidden_root = repository / "runs"
             with self.assertRaisesRegex(WorkspaceError, "outside the Git repository"):
-                create_run_workspace(repository, repository / "runs", "run-order-002", REVISION)
+                create_run_workspace(repository, forbidden_root, "run-order-002", REVISION)
+            self.assertFalse(forbidden_root.exists(), "rejected workspace path must not mutate the repository")
 
     def test_rejects_invalid_run_id_and_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
