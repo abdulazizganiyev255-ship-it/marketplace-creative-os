@@ -23,7 +23,7 @@ python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-t
 python scripts/validate_run_manifest.py path/to/run-manifest.json
 python scripts/validate_run_manifest.py path/to/run-manifest.json --root path/to/run --verify-files
 python scripts/append_run_event.py --help
-python scripts/start_order.py --request examples/olimp-rocky-creatine/order-request.example.json --product-truth examples/olimp-rocky-creatine/product-truth.json --workspace-root ../marketplace-orders --run-id run-olimp-rocky-demo --repository-revision <GIT_COMMIT_SHA>
+python scripts/start_order.py --request examples/olimp-rocky-creatine/order-request.example.json --product-truth examples/olimp-rocky-creatine/product-truth.json --source-asset /path/to/original-front.jpg --workspace-root ../marketplace-orders --run-id run-olimp-rocky-demo --repository-revision <GIT_COMMIT_SHA>
 python scripts/build_decision_packet.py --run-root ../marketplace-orders/run-olimp-rocky-demo
 python scripts/check_generation_gate.py --gallery-plan ../marketplace-orders/run-olimp-rocky-demo/05-creative-plan/draft-gallery-plan.json --ledger ../marketplace-orders/run-olimp-rocky-demo/06-approvals/events.jsonl --run-id run-olimp-rocky-demo
 python scripts/preflight_image_asset.py path/to/original-packshot.jpg
@@ -48,7 +48,7 @@ Latest verified CI run #180: 91 tests passed; Olimp Product Truth fixture valida
 
 ## Order execution isolation
 
-The Git repository is the immutable, version-pinned production standard. Each order is initialized in a separate workspace outside the repository with `scripts/create_run_workspace.py`; it records the exact repository commit and refuses repository-internal paths or run overwrites. Order-specific inputs, approvals, source assets, generated candidates, composites, QA evidence, exports, and logs stay in that external workspace. See [Operating Model](docs/OPERATING_MODEL.md). This initializer establishes isolation but is not yet a complete automated order orchestrator.
+The Git repository is the immutable, version-pinned production standard. Each order is initialized in a separate workspace outside the repository with `scripts/create_run_workspace.py`; it records and verifies the exact repository commit exists in the local Git object database, and refuses repository-internal paths or run overwrites. Order-specific inputs, approvals, source assets, generated candidates, composites, QA evidence, exports, and logs stay in that external workspace. See [Operating Model](docs/OPERATING_MODEL.md). This initializer establishes isolation but is not yet a complete automated order orchestrator.
 
 
 ## Order decision packet (vertical slice)
