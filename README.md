@@ -20,12 +20,14 @@ Turn verified product information and original assets into coherent marketplace 
 ```bash
 python -m unittest discover -s tests -v
 python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-truth.json
+python scripts/validate_run_manifest.py path/to/run-manifest.json
+python scripts/validate_run_manifest.py path/to/run-manifest.json --root path/to/run --verify-files
 ```
 
 ## Current status
-All six specialist skills have adversarial eval suites and contract tests. The Run Manifest v1.0 schema and lifecycle specification link Product Truth, Conversion Map, Style Lock, assets, provider runs, approvals, and QA reports. External repository research is documented in `docs/EXTERNAL_REPOSITORY_RESEARCH.md`, including inspected licenses and adoption decisions.
+All six specialist skills have adversarial eval suites and structural contracts. External GitHub repository research is documented in `docs/EXTERNAL_REPOSITORY_RESEARCH.md`. Run Manifest v1.0 schema and lifecycle rules cover Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, source asset immutability, plan-bound approvals, generation provenance, and release QA. The validator checks schema, asset IDs and lineage, referenced generation assets, path traversal, byte sizes, and SHA-256 when requested.
 
-Semantic evals and actual rendered-image reviews remain separate release requirements. The next engineering tasks are a valid manifest fixture/validator, SHA-256 asset inventory, image preflight, and guarded orchestration CLI.
+CI run #50450939402 verified 31 tests and the Olimp Product Truth fixture. Additional schema hardening after that run is being revalidated. Semantic evals and actual rendered-image reviews remain separate release requirements.
 
 ## Repository map
 - `AGENTS.md`: global operating contract
@@ -33,4 +35,5 @@ Semantic evals and actual rendered-image reviews remain separate release require
 - `skills/`: specialist agent skills and adversarial eval cases
 - `schemas/`: machine-readable contracts
 - `examples/`: product fixtures
+- `scripts/`: deterministic validation utilities
 - `tests/`: local contract tests
