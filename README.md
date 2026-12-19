@@ -23,6 +23,7 @@ python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-t
 python scripts/validate_run_manifest.py path/to/run-manifest.json
 python scripts/validate_run_manifest.py path/to/run-manifest.json --root path/to/run --verify-files
 python scripts/append_run_event.py --help
+python scripts/build_decision_packet.py --run-root ../marketplace-orders/run-order-0001
 python scripts/preflight_image_asset.py path/to/original-packshot.jpg
 ```
 
@@ -46,3 +47,14 @@ Latest verified CI run #116: 59 tests passed; Olimp Product Truth fixture valida
 ## Order execution isolation
 
 The Git repository is the immutable, version-pinned production standard. Each order is initialized in a separate workspace outside the repository with `scripts/create_run_workspace.py`; it records the exact repository commit and refuses repository-internal paths or run overwrites. Order-specific inputs, approvals, source assets, generated candidates, composites, QA evidence, exports, and logs stay in that external workspace. See [Operating Model](docs/OPERATING_MODEL.md). This initializer establishes isolation but is not yet a complete automated order orchestrator.
+
+
+## Order decision packet (vertical slice)
+
+1. Create an isolated run outside this repository with `scripts/create_run_workspace.py` and pin the current Git commit.
+2. Save the strict order intake JSON as `01-intake/order-request.json` (contract: `schemas/order-intake.schema.json`).
+3. Save the validated Product Truth Sheet as `03-product-truth/product-truth.json`.
+4. Run `python scripts/build_decision_packet.py --run-root <external-run-directory>`.
+5. Review `05-creative-plan/decision-packet.json` and `draft-gallery-plan.json`. The generator is deterministic, preserves unknowns and conditional claims, checks product identity against Product Truth, binds the plan to source SHA-256 digests, and refuses to overwrite prior decision artifacts. It never calls an image provider and always leaves paid generation disabled.
+
+If Product Truth is absent, the packet is `BLOCKED_MISSING_PRODUCT_TRUTH`. This is an intentional fail-closed state, not a successful production plan.
