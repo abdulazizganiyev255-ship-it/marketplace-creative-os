@@ -49,6 +49,16 @@ python scripts/create_run_workspace.py \
 
 The command creates a separate order directory with numbered stage folders and `run-context.json`. It refuses paths inside the repository, invalid run IDs/revisions, and overwriting an existing run.
 
+## Deterministic decision packet
+
+The first executable vertical slice is available:
+
+- Put the order JSON at `01-intake/order-request.json` using `schemas/order-intake.schema.json`.
+- Put the Product Truth Sheet at `03-product-truth/product-truth.json`.
+- Run `python scripts/build_decision_packet.py --run-root <external-run-directory>`.
+- Inspect `05-creative-plan/decision-packet.json` and `draft-gallery-plan.json`.
+- The tool blocks missing/invalid Product Truth, checks order/product identity, preserves unknown and conditional claims, binds the draft plan to input SHA-256 digests, refuses symlinked inputs and artifact overwrites, and never authorizes paid generation.
+
 ## Current implementation boundary
 
 The workspace initializer enforces directory separation and commit pinning, but it is not yet the full order orchestrator. Human approval UI, provider adapters, generation execution, deterministic composition, semantic skill evaluations, and final visual QA remain future implementation gates. Do not represent this repository as a production-ready one-click image factory yet.
