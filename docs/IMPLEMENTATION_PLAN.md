@@ -10,7 +10,8 @@
 - Run Manifest v1.0 schema binds Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable original asset, plan-hash-bound approvals, generation provenance, and fail-closed release metadata.
 - Run Manifest validator checks schema, unique IDs, asset lineage, generation references, approval-plan digest consistency, safe relative paths, file sizes, and SHA-256 when file verification is enabled.
 - Approval Event Ledger is implemented as append-only JSONL with local Gallery Plan hashing, schema validation, duplicate rejection, corruption fail-closed behavior, writer locking, and fsync.
-- Image Asset Preflight Engine is implemented for JPEG/PNG/WebP signature and decode checks, size/dimension limits, alpha/EXIF metadata, and SHA-256 while preserving source bytes.
+- Image Asset Preflight Engine is implemented for JPEG/PNG/WebP signature and extension agreement, full decode, size/pixel/dimension limits, alpha/EXIF metadata, SHA-256, symlink rejection, and stable single-snapshot source reads.
+- Latest verified CI run #109: 56 tests passed; Olimp Product Truth fixture validation passed.
 - Semantic LLM evaluations and actual image-render QA are not yet certified.
 
 ## Phase 0 — Foundation
@@ -64,12 +65,13 @@ Acceptance: deterministic local tests; failed/missing gates prevent forward tran
 Acceptance: semantic score mean >=90, no case <85, zero critical failures; human review passes actual renders.
 
 ## Next execution sequence
-1. Complete event-ledger hardening: schema-validate historical rows, enforce run-ID consistency, add hash-chain integrity, manifest projection, and crash/concurrency tests.
-2. Harden image preflight with EXIF/color-profile adversarial cases, manifest asset registration, and concurrency-safe immutable-source verification.
-3. Add export preflight against current, officially sourced Uzum requirements.
-4. Add provider capability registry data model and request ledger with idempotency/UNKNOWN handling.
-5. Implement guarded state-transition CLI and end-to-end tests.
-6. Execute semantic evals and a real product pilot only after licensed original packshots and verified product evidence are supplied.
+1. Integrate image preflight output into Run Manifest asset records; validator must re-hash original bytes and reject metadata/hash drift.
+2. Complete event-ledger hardening: schema-validate historical rows, enforce run-ID consistency, add hash-chain integrity, manifest projection, and crash/concurrency tests.
+3. Harden image preflight with color-profile and malformed-metadata adversarial cases; keep platform export rules separate.
+4. Add export preflight against current, officially sourced Uzum requirements.
+5. Add provider capability registry data model and request ledger with idempotency/UNKNOWN handling.
+6. Implement guarded state-transition CLI and end-to-end tests.
+7. Execute semantic evals and a real product pilot only after licensed original packshots and verified product evidence are supplied.
 
 ## Priority
 P0 truth/evidence and fail-closed gates. P1 product/marketing/design skill quality. P2 asset fidelity and deterministic composition. P3 traceability and safe orchestration. P4 provider adapters and batch automation.
