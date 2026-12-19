@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -117,13 +118,19 @@ def main() -> int:
     parser.add_argument("--actor", required=True)
     parser.add_argument("--scope", required=True, choices=["plan", "representative", "gallery", "release", "paid_generation"])
     parser.add_argument("--decision", required=True, choices=["APPROVED", "CHANGES_REQUESTED", "REJECTED"])
-    parser.add_argument("--plan-sha256", required=True)
+    parser.add_argument("--gallery-plan", required=True, type=Path, help="Frozen Gallery Plan file; its SHA-256 is calculated locally")
     parser.add_argument("--evidence", required=True)
     parser.add_argument("--authorized-call-limit", type=int)
     parser.add_argument("--authorized-spend", type=float)
     parser.add_argument("--currency")
     parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA)
     args = parser.parse_args()
+    try:
+        plan_digest = hashlib.sha256(args.gallery_plan.read_bytes()).hexdigest()
+    except OSError as exc:
+        print(f"REJECTED: cannot read Gallery Plan: {exc}", file=sys.stderr)
+        return 2
+
     event = {
         "event_id": args.event_id,
         "run_id": args.run_id,
@@ -134,7 +141,7 @@ def main() -> int:
             "approval_id": args.approval_id,
             "scope": args.scope,
             "decision": args.decision,
-            "plan_sha256": args.plan_sha256,
+            "plan_sha256": plan_digest,
             "authorized_spend": args.authorized_spend,
             "currency": args.currency,
             "evidence": args.evidence
@@ -143,7 +150,7 @@ def main() -> int:
     if args.authorized_call_limit is not None:
         event["payload"]["authorized_call_limit"] = args.authorized_call_limit
     try:
-        append_approval_event(args.ledger, event, args.plan_sha256, args.schema)
+        append_approval_event(args.ledger, event, plan_digest, args.schema)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"REJECTED: {exc}", file=sys.stderr)
         return 2
