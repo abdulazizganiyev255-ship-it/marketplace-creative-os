@@ -28,8 +28,13 @@ python scripts/preflight_image_asset.py path/to/original-packshot.png --max-byte
 
 Exit code 0 means the file passed this intake policy. Exit code 2 means it was rejected. The JSON output includes the detected MIME type, decoded format, dimensions, EXIF orientation, alpha flag, byte size, and SHA-256.
 
+## Run Manifest integration
+
+Persist the preflight result under the matching `assets[]` record as `preflight`, retaining these fields: `validation`, `mime_type`, `format`, `byte_size`, `sha256`, `width`, `height`, `raw_width`, `raw_height`, `exif_orientation`, and `has_alpha`. The manifest asset's `sha256`, `bytes`, and `media_type` must match the preflight record; include `width` and `height` on the asset record as well. With `--verify-files`, the manifest validator reopens the source through the same secure single-snapshot preflight engine and rejects hash, size, MIME, dimension, decode, EXIF, format, or alpha drift. Symlinked path components are rejected. Existing v1.0 manifests without `preflight` remain compatible and retain their legacy hash/size verification.
+
 ## Current limitations
 - Color profile validity and visual product correctness are not certified.
 - A valid image can still be blurry, poorly lit, cropped, or depict the wrong product.
 - No marketplace policy compliance is inferred.
-- The tool reports image metadata; it does not add the image to the manifest or approve paid generation.
+- Preflight metadata is not proof of product authenticity or visual correctness.
+- The utility does not itself write or approve a manifest; the validator verifies a persisted preflight record when present.
