@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,7 @@ from start_order import start_order, OrderStartError
 from build_decision_packet import build_decision_packet
 
 
-REVISION = "c" * 40
+REVISION = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
 
 
 class StartOrderTests(unittest.TestCase):
