@@ -14,7 +14,7 @@
 - Image Asset Preflight Engine is implemented for JPEG/PNG/WebP signature and extension agreement, full decode, size/pixel/dimension limits, alpha/EXIF metadata, SHA-256, symlink rejection, and stable single-snapshot source reads.
 - Latest verified CI run #116: 59 tests passed; Run Manifest image preflight integration and Olimp Product Truth fixture validation passed.
 - Semantic LLM evaluations and actual image-render QA are not yet certified.
-- Deterministic order decision packet vertical slice is implemented: strict intake schema, run-context and identity checks, Product Truth validation, evidence-bounded slide plan, SHA-256 source binding, exclusive output writes, and paid generation disabled by default.
+- Deterministic order decision packet vertical slice is implemented: strict intake schema, run-context and exact identity checks, Product Truth validation, JPEG/PNG/WebP source image preflight, evidence-bounded slide plan, SHA-256 binding for intake/Product Truth/source images, exclusive output writes, and paid generation disabled by default.
 - Full order orchestration, human approval interface, provider adapters, deterministic composition, and release packaging are not yet implemented.
 
 ## Phase 0 — Foundation
