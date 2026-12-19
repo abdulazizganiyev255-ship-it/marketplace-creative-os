@@ -13,6 +13,7 @@ Create a distinctive, conversion-led visual system for a marketplace gallery. Th
 - Conversion Content Map from Marketplace Marketing Strategist.
 - Original product photographs or approved packshots, with asset provenance and quality notes.
 - Marketplace, target country, required dimensions/aspect ratio, and language.
+- Current official marketplace image requirements or an explicit NOT_ASSESSED compliance status.
 - User-supplied visual references, if any, with notes on what the user likes/dislikes.
 
 If a critical input is missing, mark it as a blocker or explicit assumption. Never silently invent product facts, package details, required dimensions, or reference provenance.
@@ -43,9 +44,20 @@ Produce a versioned Style Lock before writing slide prompts. It must specify:
 
 A Style Lock change after slide production requires a documented reason and a regression check against already approved slides.
 
-### 3. Design the gallery architecture
+### 3. Select the production route
+For each planned slide, choose the least risky route that satisfies its visual objective:
+- Reuse an existing approved original asset when it already proves the point.
+- Deterministic compositing for exact package placement, typography, dimensions, and diagrams.
+- AI-generated scene/background when it adds useful context or visual variation without replacing product truth.
+- Real photography or professional capture for texture-critical, safety-critical, physical interaction, or detail that cannot be represented faithfully from current assets.
+- Hybrid production when a real product capture plus generated environment is the best trade-off.
+
+Record the production route, reason, fidelity risk, expected effort/cost category, and human review needs. Do not invent a price quote; use a clearly labeled estimate or mark cost unavailable. Avoid paid generation when reuse or deterministic compositing already satisfies the objective.
+
+### 4. Design the gallery architecture
 Translate each Conversion Content Map entry into an individual composition. For every slide define:
 - Slide ID and buyer question.
+- Production route and rationale.
 - Single dominant message and visual proof objective.
 - Composition type, camera angle, focal point, and negative-space plan.
 - Exact product placement and scale range; keep package fully visible unless a crop is explicitly approved.
@@ -56,10 +68,10 @@ Translate each Conversion Content Map entry into an individual composition. For 
 
 Maintain campaign consistency without repeating the same composition seven times. Use variation only when it improves the buyer's understanding. A gallery may contain fewer than seven slides when the evidence or story does not justify more.
 
-### 4. Product fidelity and asset strategy
+### 5. Product fidelity and asset strategy
 Original packaging is the source of truth. Prefer compositing an approved original packshot over asking an image model to redraw the package. Keep the product asset on a protected layer where practical. Never allow generative edits to alter label text, logo, brand, package silhouette, variant, flavor, quantity, or product-defining color. If the supplied image is too poor to preserve identity, request a better source or flag the limitation; do not fabricate missing label details.
 
-### 5. Prompt package
+### 6. Prompt package
 For each slide produce a structured prompt brief containing:
 1. Canvas dimensions and aspect ratio (only if confirmed).
 2. Composition and camera direction.
@@ -74,7 +86,7 @@ For each slide produce a structured prompt brief containing:
 
 Prefer generating clean backgrounds/scenes and compositing exact typography and original product assets deterministically. Do not rely on image generation for exact Uzbek text or legally relevant label copy.
 
-### 6. Self-audit
+### 7. Self-audit
 Run all cases in evals/cases.json. Inspect every slide at thumbnail scale and at 100% zoom. Verify:
 - Product and label fidelity against the original source.
 - One dominant message and one clear buyer question.
@@ -93,6 +105,7 @@ Return a Creative Direction Pack with:
 - Protected Asset / Compositing Plan.
 - Excluded Visuals and rationale.
 - Open blockers and assumptions.
+- Marketplace compliance evidence and status (VERIFIED or NOT_ASSESSED).
 - Self-audit results with pass/fail evidence.
 
 ## Hard-fail conditions
