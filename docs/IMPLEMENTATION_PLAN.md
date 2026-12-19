@@ -9,7 +9,8 @@
 - Creative Director now chooses a per-slide production route and records marketplace compliance as VERIFIED or NOT_ASSESSED, with no transfer of Amazon rules to Uzum. Its adversarial suite has 9 cases.
 - Run Manifest v1.0 schema binds Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable original asset, plan-hash-bound approvals, generation provenance, and fail-closed release metadata.
 - Run Manifest validator checks schema, unique IDs, asset lineage, generation references, approval-plan digest consistency, safe relative paths, file sizes, and SHA-256 when file verification is enabled.
-- Latest verified code CI run #50451341207: 33 tests passed; Olimp Product Truth fixture validation passed.
+- Approval Event Ledger is implemented as append-only JSONL with local Gallery Plan hashing, schema validation, duplicate rejection, corruption fail-closed behavior, writer locking, and fsync.
+- Image Asset Preflight Engine is implemented for JPEG/PNG/WebP signature and decode checks, size/dimension limits, alpha/EXIF metadata, and SHA-256 while preserving source bytes.
 - Semantic LLM evaluations and actual image-render QA are not yet certified.
 
 ## Phase 0 — Foundation
@@ -46,7 +47,11 @@ Remaining:
 Acceptance: tampering, missing files, stale plan approvals, and invalid transitions are rejected.
 
 ## Phase 8 — Asset Validation & Pipeline CLI
-- Image byte/MIME/dimension/alpha checks and checksum utility.
+Implemented:
+- Image byte/MIME/dimension/alpha checks, full decode validation, EXIF orientation reporting, and SHA-256 checksum utility.
+- Original image bytes are read-only; configurable intake limits are documented separately from official marketplace export rules.
+Remaining:
+- Image color-profile checks and manifest integration.
 - Export validation against confirmed Uzum requirements only.
 - Provider capability registry and explicit unknown-outcome handling.
 - CLI with guarded state transitions and resumable run records.
@@ -59,8 +64,8 @@ Acceptance: deterministic local tests; failed/missing gates prevent forward tran
 Acceptance: semantic score mean >=90, no case <85, zero critical failures; human review passes actual renders.
 
 ## Next execution sequence
-1. Complete event-ledger hardening: manifest projection, event-chain integrity digest, and crash/concurrency tests.
-2. Build image asset preflight (magic-byte MIME detection, decode, dimensions, alpha, size, SHA-256) while preserving originals.
+1. Complete event-ledger hardening: schema-validate historical rows, enforce run-ID consistency, add hash-chain integrity, manifest projection, and crash/concurrency tests.
+2. Harden image preflight with EXIF/color-profile adversarial cases, manifest asset registration, and concurrency-safe immutable-source verification.
 3. Add export preflight against current, officially sourced Uzum requirements.
 4. Add provider capability registry data model and request ledger with idempotency/UNKNOWN handling.
 5. Implement guarded state-transition CLI and end-to-end tests.
