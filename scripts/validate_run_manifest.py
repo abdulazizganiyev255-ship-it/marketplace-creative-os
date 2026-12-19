@@ -71,12 +71,12 @@ def validate_manifest(
         if root is None:
             errors.append("--verify-files requires an explicit run root")
             return errors
-        references = []
-        references.extend(manifest["artifacts"].values())
-        for item in manifest["artifacts"].get("design_briefs", []):
-            references.append(item)
-        for item in manifest["quality_reports"]:
-            references.append(item)
+        references = [
+            value for key, value in manifest["artifacts"].items()
+            if key != "design_briefs"
+        ]
+        references.extend(manifest["artifacts"].get("design_briefs", []))
+        references.extend(manifest["quality_reports"])
         for item in references:
             path, path_error = _safe_path(root, item["path"])
             if path_error:
