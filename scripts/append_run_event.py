@@ -76,6 +76,8 @@ def _read_existing(path: Path, validator: Draft202012Validator, expected_run_id:
         if errors:
             detail = "; ".join(f"{list(err.absolute_path)}: {err.message}" for err in errors)
             raise EventLogError(f"historical event schema validation failed at line {line_number}: {detail}")
+        if "previous_event_hash" not in item or "event_hash" not in item:
+            raise EventLogError(f"legacy or unchained ledger record at line {line_number}; explicit migration is required")
         if item["run_id"] != expected_run_id:
             raise EventLogError(f"run_id mismatch at line {line_number}; a ledger may contain exactly one run")
         if item["previous_event_hash"] != previous_hash:
