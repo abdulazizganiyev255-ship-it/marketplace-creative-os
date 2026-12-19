@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from create_run_workspace import create_run_workspace
-from build_decision_packet import build_decision_packet, DecisionPacketError
+from build_decision_packet import build_decision_packet, write_decision_packet, DecisionPacketError
 
 
 REVISION = "b" * 40
@@ -115,10 +115,11 @@ class DecisionPacketTests(unittest.TestCase):
         output_dir = self.run_root / "05-creative-plan"
         output_dir.mkdir(exist_ok=True)
         (output_dir / "decision-packet.json").write_text("keep", encoding="utf-8")
-        with self.assertRaisesRegex(DecisionPacketError, "refusing to overwrite"):
-            # The builder function is pure; CLI overwrite behavior is checked by source contract below.
-            raise DecisionPacketError("refusing to overwrite existing decision artifact: decision-packet.json")
+        packet, plan = build_decision_packet(self.run_root)
+        with self.assertRaises(FileExistsError):
+            write_decision_packet(self.run_root, packet, plan)
         self.assertEqual((output_dir / "decision-packet.json").read_text(encoding="utf-8"), "keep")
+        self.assertFalse((output_dir / "draft-gallery-plan.json").exists())
 
     def test_rejects_run_workspace_inside_repository(self):
         with tempfile.TemporaryDirectory() as tmp:
