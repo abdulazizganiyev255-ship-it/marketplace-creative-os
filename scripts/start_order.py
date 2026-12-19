@@ -97,9 +97,10 @@ def start_order(
             preflight = inspect_image(source)
         except (ImagePreflightError, OSError) as exc:
             raise OrderStartError(f"source image rejected ({source}): {exc}") from exc
-        if source.name in seen_names:
-            raise OrderStartError(f"duplicate source image filename: {source.name}; rename files before intake")
-        seen_names.add(source.name)
+        normalized_name = source.name.casefold()
+        if normalized_name in seen_names:
+            raise OrderStartError(f"duplicate source image filename (case-insensitive): {source.name}; rename files before intake")
+        seen_names.add(normalized_name)
         relative = f"07-source-assets/{source.name}"
         request["source_asset_files"].append(relative)
         staged_assets.append((source, relative, preflight["sha256"]))
