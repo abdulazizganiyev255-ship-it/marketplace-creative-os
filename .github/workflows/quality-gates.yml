@@ -3,20 +3,50 @@ name: Quality Gates
 on:
   push:
     branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - "scripts/**"
+      - "schemas/**"
+      - "skills/**"
+      - "examples/**"
+      - "tests/**"
+      - "requirements-dev.txt"
   pull_request:
     branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - "scripts/**"
+      - "schemas/**"
+      - "skills/**"
+      - "examples/**"
+      - "tests/**"
+      - "requirements-dev.txt"
+
+concurrency:
+  group: quality-gates-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  contract-tests:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install validation dependency
+      - name: Install validation dependencies
         run: python -m pip install -r requirements-dev.txt
-      - name: Run structural and product truth tests
+      - name: Run focused smoke suite on direct pushes
+        if: github.event_name == 'push'
+        run: |
+          set -e
+          for pattern in test_generation_gate.py test_decision_packet.py test_start_order.py test_run_manifest_validator.py; do
+            echo "::group::Smoke suite: ${pattern}"
+            python -m unittest discover -s tests -p "${pattern}" -v
+            echo "::endgroup::"
+          done
+      - name: Run full regression suite on pull requests
+        if: github.event_name == 'pull_request'
         run: python -m unittest discover -s tests -v
       - name: Validate Olimp product truth fixture
         run: python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-truth.json
