@@ -197,19 +197,28 @@ def _render_facts(product: dict[str, Any], facts: list[dict[str, Any]], source: 
     canvas = _background()
     draw = ImageDraw.Draw(canvas)
     draw.text((76, 150), "MAHSULOT MA’LUMOTI", font=_font(28, True), fill=ACCENT)
-    _draw_wrapped(draw, str(product.get("name", "Product")), (76, 215), _font(52, True), PAPER, 1030, 12, 2)
-    y = 400
+    _draw_wrapped(draw, str(product.get("name", "Product")), (76, 215), _font(46, True), PAPER, 1030, 12, 2)
+    y = 390
     if not facts:
-        _draw_wrapped(draw, "Hozircha yorliqdan olingan yoki mustaqil tasdiqlangan faktlar kiritilmagan.", (78, y), _font(30), MUTED, 1000, 18, 4)
+        _draw_wrapped(
+            draw,
+            "Hozircha yorliqdan olingan yoki mustaqil tasdiqlangan faktlar kiritilmagan.",
+            (78, y),
+            _font(28),
+            MUTED,
+            650,
+            18,
+            5,
+        )
     for item in facts[:4]:
         status = item.get("status")
         label = "MUSTAQIL TASDIQLANGAN" if status == "verified" else "MANBADAN OLINGAN — MUSTAQIL TASDIQ EMAS"
-        draw.rounded_rectangle((76, y, 1124, y + 190), radius=24, fill=PANEL)
-        draw.text((110, y + 28), label, font=_font(18, True), fill=ACCENT if status == "verified" else MUTED)
+        draw.rounded_rectangle((76, y, 750, y + 185), radius=24, fill=PANEL)
+        draw.text((104, y + 25), label, font=_font(16, True), fill=ACCENT if status == "verified" else MUTED)
         value = f'{item.get("field", "Fact").replace("_", " ").title()}: {item.get("value", "")}'
-        _draw_wrapped(draw, value, (110, y + 72), _font(30, True), PAPER, 950, 10, 2)
-        y += 215
-    _paste_contained(canvas, source, (800, 1110, 1080, 1400))
+        _draw_wrapped(draw, value, (104, y + 68), _font(25, True), PAPER, 600, 9, 3)
+        y += 205
+    _paste_contained(canvas, source, (790, 410, 1124, 1300))
     _watermark(canvas)
     return canvas
 
