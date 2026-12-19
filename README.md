@@ -25,11 +25,11 @@ python scripts/validate_run_manifest.py path/to/run-manifest.json --root path/to
 ```
 
 ## Current status
-All six specialist skills have adversarial eval suites and structural contracts. Research-derived hardening expanded Image Generation Engineer to 10 adversarial cases, Product Fidelity & Compositor to 8, and Elite Visual Auditor to 8. External repository research, license checks, and adopt/adapt/reject decisions are documented in `docs/EXTERNAL_REPOSITORY_RESEARCH.md`.
+All six specialist skills have 48 adversarial eval cases: Product Researcher (7), Marketing Strategist (6), Creative Director (9), Image Generation Engineer (10), Product Fidelity & Compositor (8), and Elite Visual Auditor (8). Research-derived hardening adds provider capability and paid-call safety, dimension-aware compositing, occlusion checks, prompt adherence, interaction affordance, production-route selection, and marketplace-specific compliance evidence. External repository research, license checks, and adopt/adapt/reject decisions are documented in `docs/EXTERNAL_REPOSITORY_RESEARCH.md`.
 
 Run Manifest v1.0 schema and validator cover Product Truth, Conversion Map, Style Lock, frozen Gallery Plan, immutable source assets, plan-hash-bound approvals, generation provenance, unique event IDs, asset lineage, path safety, and optional file hash/size checks.
 
-Latest verified code CI run #50451185589: 33 tests passed and Olimp Product Truth fixture validation passed. Subsequent changes are documentation-only. Semantic evals and actual rendered-image reviews remain separate release requirements.
+Latest verified code CI run #50451341207: 33 tests passed and Olimp Product Truth fixture validation passed. Semantic execution of the 48 adversarial cases and actual rendered-image reviews are not yet complete. Semantic evals and actual rendered-image reviews remain separate release requirements.
 
 ## Repository map
 - `AGENTS.md`: global operating contract
