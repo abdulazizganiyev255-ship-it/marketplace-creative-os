@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marketplace-creative-os.local/schemas/run-manifest.schema.json",
+  "title": "Marketplace Creative OS Run Manifest",
+  "type": "object",
+  "required": [
+    "schema_version", "run_id", "created_at", "status", "product",
+    "artifacts", "assets", "generation_runs", "approvals", "quality_reports"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run_id": {"type": "string", "pattern": "^run-[A-Za-z0-9._-]+$"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "status": {
+      "enum": [
+        "BLOCKED", "READY_FOR_GENERATION", "READY_FOR_COMPOSITING",
+        "READY_FOR_AUDIT", "APPROVED", "REJECTED"
+      ]
+    },
+    "product": {
+      "type": "object",
+      "required": ["brand", "name", "variant"],
+      "properties": {
+        "brand": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "variant": {"type": ["string", "null"]},
+        "sku": {"type": ["string", "null"]},
+        "marketplace": {"type": "string", "default": "Uzum"}
+      },
+      "additionalProperties": false
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["product_truth", "conversion_map", "style_lock"],
+      "properties": {
+        "product_truth": {"$ref": "#/$defs/artifact_ref"},
+        "conversion_map": {"$ref": "#/$defs/artifact_ref"},
+        "style_lock": {"$ref": "#/$defs/artifact_ref"},
+        "design_briefs": {"type": "array", "items": {"$ref": "#/$defs/artifact_ref"}},
+        "claim_evidence_map": {"$ref": "#/$defs/artifact_ref"}
+      },
+      "additionalProperties": false
+    },
+    "assets": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/asset"}
+    },
+    "generation_runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["generation_id", "provider", "model", "prompt_sha256", "status", "output_asset_ids"],
+        "properties": {
+          "generation_id": {"type": "string", "minLength": 1},
+          "provider": {"type": "string", "minLength": 1},
+          "model": {"type": "string", "minLength": 1},
+          "prompt_sha256": {"$ref": "#/$defs/sha256"},
+          "negative_constraints_sha256": {"$ref": "#/$defs/sha256"},
+          "reference_asset_ids": {"type": "array", "items": {"type": "string"}},
+          "status": {"enum": ["PENDING", "SUCCEEDED", "FAILED", "UNKNOWN", "CANCELLED"]},
+          "attempt": {"type": "integer", "minimum": 1},
+          "cost": {"type": ["number", "null"], "minimum": 0},
+          "currency": {"type": ["string", "null"], "minLength": 3, "maxLength": 3},
+          "output_asset_ids": {"type": "array", "items": {"type": "string"}},
+          "provider_request_id": {"type": ["string", "null"]},
+          "started_at": {"type": ["string", "null"], "format": "date-time"},
+          "completed_at": {"type": ["string", "null"], "format": "date-time"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["approval_id", "scope", "decision", "recorded_at", "evidence"],
+        "properties": {
+          "approval_id": {"type": "string", "minLength": 1},
+          "scope": {"enum": ["plan", "representative", "gallery", "release", "paid_generation"]},
+          "decision": {"enum": ["APPROVED", "CHANGES_REQUESTED", "REJECTED"]},
+          "recorded_at": {"type": "string", "format": "date-time"},
+          "evidence": {"type": "string", "minLength": 1},
+          "authorized_call_limit": {"type": "integer", "minimum": 0},
+          "authorized_spend": {"type": ["number", "null"], "minimum": 0},
+          "currency": {"type": ["string", "null"], "minLength": 3, "maxLength": 3}
+        },
+        "additionalProperties": false
+      }
+    },
+    "quality_reports": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/artifact_ref"}
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "rejection_reasons": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "APPROVED"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "quality_reports": {"minItems": 1},
+          "assets": {"contains": {"properties": {"role": {"const": "final_export"}}, "required": ["role"]}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "REJECTED"}}, "required": ["status"]},
+      "then": {"properties": {"rejection_reasons": {"minItems": 1}}, "required": ["rejection_reasons"]}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "artifact_ref": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "version": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "asset": {
+      "type": "object",
+      "required": ["asset_id", "role", "path", "sha256", "media_type", "bytes", "immutable"],
+      "properties": {
+        "asset_id": {"type": "string", "minLength": 1},
+        "role": {"enum": ["original_product", "reference", "generated_scene", "composite_working", "final_export", "audit_evidence"]},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "media_type": {"type": "string", "pattern": "^[a-z]+/[a-z0-9.+-]+$"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "immutable": {"type": "boolean"},
+        "derived_from": {"type": "array", "items": {"type": "string"}},
+        "created_at": {"type": "string", "format": "date-time"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"role": {"const": "original_product"}}, "required": ["role"]},
+          "then": {"properties": {"immutable": {"const": true}}}
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
