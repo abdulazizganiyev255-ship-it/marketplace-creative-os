@@ -1,59 +1,74 @@
 # Implementation Plan
 
-## Phase 0 — Foundation (current)
+## Current release state
+- Foundation, Product Researcher, Marketplace Marketing Strategist, and Creative Director: skill contracts and structural tests are present.
+- Image Generation Engineer: adversarial eval cases, structural contract tests, and hardened skill contract are now present.
+- Product Fidelity & Compositor and Elite Visual Auditor: initial skill contracts exist; dedicated adversarial suites and deeper implementation remain.
+- Semantic LLM evaluations and actual image-render QA are not yet certified. Green structural CI is necessary, not sufficient.
+
+## Phase 0 — Foundation
 - Design and operating specifications
-- Schemas and product fixture
-- Skill authoring protocol
-- Baseline unit/contract tests
-Acceptance: structure is coherent, fixtures parse, tests pass.
+- Product Truth and Quality Report schemas
+- Product fixture and validation script
+- Skill authoring protocol and CI
+Acceptance: structural tests and fixture validation pass.
 
 ## Phase 1 — Product Researcher
-- Product identity and variant resolution
+- Exact product/variant resolution
 - Evidence register and source hierarchy
 - Conflict/unknown handling
-- Claims boundary, including supplement-specific safeguards
-Acceptance: six adversarial eval cases pass; no invented facts; every field status/source tagged.
+- Claims boundary and supplement safeguards
+Acceptance: source-tagged facts, unknowns preserved, unsupported claims blocked; semantic eval + human review.
 
 ## Phase 2 — Marketplace Marketing Strategist
 - Buyer intent and objections
-- Feature-to-benefit map
-- Claim evidence map
-- 5–7 image conversion narrative
-Acceptance: distinct slide jobs, no unsupported or repetitive claims.
+- Feature-to-benefit map and claim evidence map
+- 5–7 image conversion narrative without forced slide count
+Acceptance: distinct buyer questions, no unsupported/repetitive claims; semantic eval + human review.
 
 ## Phase 3 — Creative Director
-- Reference evaluation rubric
-- Creative brief and Style Lock
-- Per-slide layout briefs
-Acceptance: clear palette/type/grid/light/effects; cohesive campaign with varied compositions.
+- Reference analysis (principles, not imitation)
+- Versioned Design DNA / Style Lock
+- Mobile-first gallery architecture and slide composition briefs
+Acceptance: coherent visual system, meaningful composition variation, product fidelity and proof-cue hard fails; semantic eval + visual review.
 
 ## Phase 4 — Image Generation Engineer
-- Provider-neutral prompt contract
-- ImageGen and ComfyUI adapters
-- Reference/mask/seed/run manifests
-Acceptance: reproducible inputs and explicit provider limitations.
+- Provider-neutral prompt and negative-constraint contract
+- Product/scene/text separation
+- Provider capability and provenance manifest
+- Controlled one-variable iteration and candidate inspection
+- Future adapters only after provider capability review
+Acceptance: six adversarial cases pass semantic review; no fabricated provider controls; no candidate approved without actual render inspection.
 
 ## Phase 5 — Product Fidelity & Compositor
-- Asset inspection and segmentation
-- Protected product layer
-- Deterministic typography and overlays
-- Export pipeline
-Acceptance: package geometry/label unchanged; no halos; exports validate.
+- Immutable original asset inventory and checksums
+- Source resolution / crop / transparency / mask preflight
+- Protected product layer and deterministic typography
+- Shadow integration without package alteration
+- Export validation (dimensions, format, color mode, integrity)
+Acceptance: original packaging remains faithful; no label redraw/warp; reproducible export report and visual inspection.
 
 ## Phase 6 — Elite Visual Auditor
-- Weighted 100-point rubric
-- Hard-fail rules
-- Evidence-linked correction report
-Acceptance: scores are defensible; hard fails block release.
+- Evidence-linked factual and visual checks
+- Weighted rubric and non-compensating hard fails
+- Root-cause correction report and release decision
+Acceptance: every slide inspected at thumbnail and 100% scale; hard fails block regardless of average score.
 
 ## Phase 7 — Orchestration
-- Run manifest and artifact registry
-- Pipeline CLI
-- CI and regression checks
-Acceptance: reproducible run; failed gates stop approval.
+- Versioned run manifest and artifact registry
+- Pipeline CLI with fail-closed gates
+- Regression tests and CI artifact reports
+Acceptance: reproducible workflow; incomplete inputs or failed gates stop release.
+
+## Next execution sequence
+1. Finish Image Generation Engineer semantic eval and inspect its handoff against Creative Director and Compositor contracts.
+2. Build Product Fidelity & Compositor tests first, then harden its skill and add asset/export validation scripts.
+3. Build Elite Visual Auditor tests and machine-readable quality report validation.
+4. Define end-to-end run manifest and pipeline orchestration only after individual gates are reliable.
+5. Run the first real product pilot only when original packshots and verified product evidence are supplied.
 
 ## Priority
-P0 truth, evidence, test-first skills. P1 marketing and art direction. P2 product-preserving compositing. P3 provider integrations. P4 batch workflow and UI.
+P0 truth/evidence and fail-closed quality gates. P1 marketing and art direction. P2 protected compositing and deterministic text. P3 provider adapters and automation. P4 batch workflow/UI.
 
 ## Non-goals for v1
 No autonomous Uzum publishing, no guaranteed sales lift, no automatic authenticity certification, no custom model training, and no unreviewed one-click gallery publishing.
