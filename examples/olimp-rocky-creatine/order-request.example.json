@@ -1,0 +1,24 @@
+{
+  "run_id": "run-olimp-rocky-creatine-demo",
+  "customer_brief": "Prepare an evidence-based Uzum product gallery for this exact Olimp Rocky Athlete Creatine variant.",
+  "product": {
+    "brand": "Olimp Sport Nutrition",
+    "name": "Rocky Athlete Creatine",
+    "variant": "Black/orange tub shown in user screenshot",
+    "sku": null
+  },
+  "marketplace": "Uzum",
+  "locale": "uz-UZ",
+  "deliverables": {
+    "gallery": true
+  },
+  "budget": {
+    "currency": "UZS",
+    "max_amount": null
+  },
+  "constraints": [
+    "Preserve the exact original tub, label, logo, variant, and package text.",
+    "Do not invent supplement effects, serving directions, ingredients, or certifications."
+  ],
+  "source_asset_files": []
+}
