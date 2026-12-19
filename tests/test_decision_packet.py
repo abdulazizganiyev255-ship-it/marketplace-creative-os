@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,7 +15,7 @@ from append_run_event import append_approval_event
 from check_generation_gate import evaluate_generation_gate
 
 
-REVISION = "b" * 40
+REVISION = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
 
 
 class DecisionPacketTests(unittest.TestCase):
