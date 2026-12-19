@@ -1,0 +1,93 @@
+{
+  "identity": {
+    "brand": "Olimp Sport Nutrition",
+    "product": "Rocky Athlete Creatine",
+    "variant": "Black/orange tub shown in user screenshot",
+    "sku": null
+  },
+  "facts": [
+    {
+      "field": "visible_portions",
+      "value": 57,
+      "status": "source_reported",
+      "source": "User-supplied front-label screenshot",
+      "notes": "Visible on label; serving definition not independently verified."
+    },
+    {
+      "field": "visible_creatine_quantity",
+      "value": "3000 mg pure creatine",
+      "status": "source_reported",
+      "source": "User-supplied front-label screenshot",
+      "notes": "Visible on label; serving basis needs confirmation from full label."
+    },
+    {
+      "field": "mesh",
+      "value": "200 mesh",
+      "status": "source_reported",
+      "source": "User-supplied front-label screenshot",
+      "notes": "Visible on label."
+    },
+    {
+      "field": "sugar_free",
+      "value": true,
+      "status": "source_reported",
+      "source": "User-supplied front-label screenshot",
+      "notes": "Front label displays Sugar Free; market-specific compliance not assessed."
+    },
+    {
+      "field": "net_weight",
+      "value": "0.44 lb (approximately 199.6 g)",
+      "status": "source_reported",
+      "source": "User-supplied front-label screenshot",
+      "notes": "Gram conversion is approximate."
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Contains 3000 mg pure creatine",
+      "evidence": "Front label screenshot",
+      "status": "conditional"
+    },
+    {
+      "claim": "57 portions",
+      "evidence": "Front label screenshot",
+      "status": "conditional"
+    },
+    {
+      "claim": "Sugar Free",
+      "evidence": "Front label screenshot",
+      "status": "conditional"
+    },
+    {
+      "claim": "Guaranteed muscle gain or strength increase",
+      "evidence": null,
+      "status": "blocked"
+    }
+  ],
+  "conflicts": [],
+  "unknowns": [
+    "Exact serving size and serving basis",
+    "Full ingredient list",
+    "Directions for use",
+    "Warnings and allergen statements",
+    "Batch/lot and authenticity evidence",
+    "Exact SKU and packaging version"
+  ],
+  "asset_assessment": {
+    "available": [
+      "single front product screenshot"
+    ],
+    "missing": [
+      "clean packshot",
+      "back label",
+      "side label",
+      "top/lid detail"
+    ],
+    "fidelity_risks": [
+      "Screenshot contains marketplace UI",
+      "small label text is not fully legible"
+    ]
+  },
+  "research_summary": "Only facts visible in the supplied front screenshot are recorded. No serving instructions or additional ingredients are inferred.",
+  "next_best_action": "Obtain clean front and back label photos for the exact tub/SKU."
+}
