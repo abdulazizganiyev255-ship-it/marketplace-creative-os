@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marketplace-creative-os.local/schemas/provider-capability-registry.schema.json",
+  "title": "Provider Capability Registry",
+  "type": "object",
+  "required": ["registry_version", "updated_at", "providers"],
+  "properties": {
+    "registry_version": { "const": "1.0" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "providers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/provider" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "support": { "enum": ["SUPPORTED", "UNSUPPORTED", "UNKNOWN"] },
+    "provider": {
+      "type": "object",
+      "required": ["provider_id", "provider_name", "models"],
+      "properties": {
+        "provider_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+        "provider_name": { "type": "string", "minLength": 1 },
+        "official_docs_url": { "type": "string", "format": "uri" },
+        "models": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/model" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "model": {
+      "type": "object",
+      "required": ["model_id", "status", "documentation", "generation_modes", "reference_images", "controls", "request_semantics", "pricing"],
+      "properties": {
+        "model_id": { "type": "string", "minLength": 1 },
+        "model_version": { "type": ["string", "null"] },
+        "status": { "enum": ["ACTIVE", "DEPRECATED", "UNVERIFIED"] },
+        "documentation": {
+          "type": "object",
+          "required": ["url", "checked_at"],
+          "properties": {
+            "url": { "type": "string", "format": "uri" },
+            "checked_at": { "type": "string", "format": "date-time" },
+            "notes": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "generation_modes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["TEXT_TO_IMAGE", "IMAGE_TO_IMAGE", "IMAGE_EDIT"] }
+        },
+        "reference_images": {
+          "type": "object",
+          "required": ["support", "max_count", "accepted_mime_types", "max_file_bytes", "max_width", "max_height"],
+          "properties": {
+            "support": { "$ref": "#/$defs/support" },
+            "max_count": { "type": ["integer", "null"], "minimum": 1 },
+            "accepted_mime_types": { "type": "array", "uniqueItems": true, "items": { "enum": ["image/jpeg", "image/png", "image/webp"] } },
+            "max_file_bytes": { "type": ["integer", "null"], "minimum": 1 },
+            "max_width": { "type": ["integer", "null"], "minimum": 1 },
+            "max_height": { "type": ["integer", "null"], "minimum": 1 }
+          },
+          "additionalProperties": false
+        },
+        "controls": {
+          "type": "object",
+          "required": ["negative_prompt", "seed", "mask", "input_fidelity", "output_dimensions", "aspect_ratio"],
+          "properties": {
+            "negative_prompt": { "$ref": "#/$defs/support" },
+            "seed": { "$ref": "#/$defs/support" },
+            "mask": { "$ref": "#/$defs/support" },
+            "input_fidelity": { "$ref": "#/$defs/support" },
+            "output_dimensions": { "$ref": "#/$defs/support" },
+            "aspect_ratio": { "$ref": "#/$defs/support" }
+          },
+          "additionalProperties": false
+        },
+        "request_semantics": {
+          "type": "object",
+          "required": ["request_id", "idempotency", "status_lookup", "timeout_outcome", "retry_policy"],
+          "properties": {
+            "request_id": { "$ref": "#/$defs/support" },
+            "idempotency": { "$ref": "#/$defs/support" },
+            "status_lookup": { "$ref": "#/$defs/support" },
+            "timeout_outcome": { "enum": ["DOCUMENTED_NO_SUBMISSION", "DOCUMENTED_OUTCOME_UNKNOWN", "UNKNOWN"] },
+            "retry_policy": { "enum": ["DOCUMENTED_IDEMPOTENT_ONLY", "NEVER_AUTOMATIC", "UNKNOWN"] },
+            "idempotency_window_seconds": { "type": ["integer", "null"], "minimum": 1 }
+          },
+          "additionalProperties": false
+        },
+        "pricing": {
+          "type": "object",
+          "required": ["status", "unit", "amount", "currency", "source_url"],
+          "properties": {
+            "status": { "enum": ["DOCUMENTED", "UNAVAILABLE", "UNKNOWN"] },
+            "unit": { "enum": ["PER_IMAGE", "PER_REQUEST", "PER_INPUT_TOKEN", "PER_OUTPUT_TOKEN", "OTHER", "UNKNOWN"] },
+            "amount": { "type": ["number", "null"], "minimum": 0 },
+            "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" },
+            "source_url": { "type": ["string", "null"], "format": "uri" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
