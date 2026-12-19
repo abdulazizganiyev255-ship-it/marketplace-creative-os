@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from preflight_image_asset import ImagePreflightError, inspect_image
+
 from jsonschema import Draft202012Validator, FormatChecker
 
 
@@ -70,6 +72,20 @@ def validate_manifest(
                 )
 
     for asset in manifest["assets"]:
+        preflight = asset.get("preflight")
+        if preflight is not None:
+            expected = {
+                "sha256": asset["sha256"].lower(),
+                "byte_size": asset["bytes"],
+                "mime_type": asset["media_type"],
+                "width": asset.get("width"),
+                "height": asset.get("height"),
+            }
+            for field, expected_value in expected.items():
+                if expected_value is not None and preflight[field] != expected_value:
+                    errors.append(
+                        f"asset {asset['asset_id']} preflight {field} mismatch with manifest asset record"
+                    )
         for parent_id in asset.get("derived_from", []):
             if parent_id not in known_assets:
                 errors.append(
@@ -109,13 +125,40 @@ def validate_manifest(
             if path_error:
                 errors.append(path_error)
                 continue
-            if not path.is_file():
-                errors.append(f"asset file does not exist: {asset['path']}")
-                continue
-            if path.stat().st_size != asset["bytes"]:
-                errors.append(f"byte-size mismatch for asset: {asset['path']}")
-            if _sha256(path).lower() != asset["sha256"].lower():
-                errors.append(f"SHA-256 mismatch for asset: {asset['path']}")
+            try:
+                if path.is_symlink():
+                    errors.append(f"symbolic-link asset path is not accepted: {asset['path']}")
+                    continue
+                if not path.is_file():
+                    errors.append(f"asset file does not exist: {asset['path']}")
+                    continue
+                if asset.get("preflight") is not None:
+                    try:
+                        actual = inspect_image(path)
+                    except (ImagePreflightError, OSError) as exc:
+                        errors.append(f"image preflight failed for asset {asset['path']}: {exc}")
+                        continue
+                    comparisons = {
+                        "sha256": asset["sha256"].lower(),
+                        "byte_size": asset["bytes"],
+                        "mime_type": asset["media_type"],
+                        "width": asset.get("width"),
+                        "height": asset.get("height"),
+                    }
+                    for field, expected_value in comparisons.items():
+                        actual_value = actual["byte_size" if field == "byte_size" else field]
+                        if expected_value is not None and actual_value != expected_value:
+                            errors.append(f"{field} mismatch for preflight asset: {asset['path']}")
+                    for field in ("format", "raw_width", "raw_height", "exif_orientation", "has_alpha"):
+                        if actual[field] != asset["preflight"][field]:
+                            errors.append(f"preflight metadata mismatch ({field}) for asset: {asset['path']}")
+                else:
+                    if path.stat().st_size != asset["bytes"]:
+                        errors.append(f"byte-size mismatch for asset: {asset['path']}")
+                    if _sha256(path).lower() != asset["sha256"].lower():
+                        errors.append(f"SHA-256 mismatch for asset: {asset['path']}")
+            except OSError as exc:
+                errors.append(f"cannot verify asset {asset['path']}: {exc}")
 
     return errors
 
