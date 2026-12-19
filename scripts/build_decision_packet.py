@@ -220,7 +220,7 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
         "source_digests": {
             "order_intake_sha256": hashlib.sha256(intake_path.read_bytes()).hexdigest(),
             "product_truth_sha256": truth_digest,
-            "source_asset_preflight": source_asset_preflight,
+            "source_asset_sha256": [item["sha256"] for item in source_asset_preflight],
         },
         "generation_authorized": False,
     }
@@ -240,6 +240,7 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
             "deliverables": intake["deliverables"],
             "budget": intake["budget"],
             "constraints": intake.get("constraints", []),
+            "source_asset_files": intake.get("source_asset_files", []),
         },
         "evidence_status": {
             "product_truth_present": truth is not None,
@@ -251,6 +252,7 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
             "conflicts": conflicts,
             "unknowns": unknowns,
             "asset_assessment": asset_assessment,
+            "source_asset_preflight": source_asset_preflight,
         },
         "production_blockers": (
             (["Product Truth is missing"] if truth is None else [])
