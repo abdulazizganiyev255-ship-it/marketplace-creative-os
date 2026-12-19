@@ -135,6 +135,7 @@ class DecisionPacketTests(unittest.TestCase):
 
     def test_writes_packet_and_plan_once_without_mutating_repository(self):
         self.add_truth()
+        repository_entries_before = set(ROOT.iterdir())
         packet, plan = build_decision_packet(self.run_root)
         packet_path, plan_path = write_decision_packet(self.run_root, packet, plan)
         self.assertTrue(packet_path.is_file())
@@ -143,7 +144,7 @@ class DecisionPacketTests(unittest.TestCase):
         saved_plan = json.loads(plan_path.read_text(encoding="utf-8"))
         self.assertEqual(saved_packet["draft_gallery_plan_sha256"], packet["draft_gallery_plan_sha256"])
         self.assertEqual(saved_plan, plan)
-        self.assertFalse((ROOT / "05-creative-plan").exists())
+        self.assertEqual(set(ROOT.iterdir()), repository_entries_before)
 
     def test_invalid_intake_schema_is_rejected(self):
         self.intake["unapproved_extra_field"] = "must fail"
