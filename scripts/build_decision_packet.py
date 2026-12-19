@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -252,22 +253,44 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
     return packet, plan
 
 
+
+def write_decision_packet(run_root: Path, packet: dict[str, Any], plan: dict[str, Any]) -> tuple[Path, Path]:
+    root, _ = _assert_run_root(run_root)
+    output_dir = root / "05-creative-plan"
+    if output_dir.is_symlink():
+        raise DecisionPacketError("decision output directory must not be a symbolic link")
+    output_dir.mkdir(mode=0o700, exist_ok=True)
+    resolved_output = output_dir.resolve(strict=True)
+    try:
+        resolved_output.relative_to(root)
+    except ValueError as exc:
+        raise DecisionPacketError("decision output directory escapes the run workspace") from exc
+    packet_path = resolved_output / "decision-packet.json"
+    plan_path = resolved_output / "draft-gallery-plan.json"
+    created: list[Path] = []
+    try:
+        for path, value in ((packet_path, packet), (plan_path, plan)):
+            with path.open("x", encoding="utf-8") as stream:
+                created.append(path)
+                stream.write(json.dumps(value, ensure_ascii=False, indent=2) + "\\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+    except Exception:
+        for path in created:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        raise
+    return packet_path, plan_path
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-root", required=True, type=Path)
     args = parser.parse_args()
     try:
         packet, plan = build_decision_packet(args.run_root)
-        root = args.run_root.expanduser().resolve(strict=True)
-        output_dir = root / "05-creative-plan"
-        output_dir.mkdir(mode=0o700, exist_ok=True)
-        packet_path = output_dir / "decision-packet.json"
-        plan_path = output_dir / "draft-gallery-plan.json"
-        for path in (packet_path, plan_path):
-            if path.exists() or path.is_symlink():
-                raise DecisionPacketError(f"refusing to overwrite existing decision artifact: {path.name}; create a new run revision")
-        packet_path.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        packet_path, plan_path = write_decision_packet(args.run_root, packet, plan)
     except (OSError, DecisionPacketError) as exc:
         print(f"BLOCKED: {exc}", file=sys.stderr)
         return 2
