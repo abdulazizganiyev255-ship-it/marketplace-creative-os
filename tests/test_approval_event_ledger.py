@@ -41,7 +41,12 @@ class ApprovalEventLedgerTests(unittest.TestCase):
             append_approval_event(path, event(), expected_plan_sha256=PLAN)
             rows = path.read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(rows), 1)
-            self.assertEqual(json.loads(rows[0]), event())
+            saved = json.loads(rows[0])
+            expected = event()
+            self.assertEqual({k: v for k, v in saved.items() if k not in {"previous_event_hash", "event_hash"}}, expected)
+            self.assertEqual(saved["previous_event_hash"], "0" * 64)
+            from append_run_event import _event_digest
+            self.assertEqual(saved["event_hash"], _event_digest(saved))
 
     def test_rejects_duplicate_event_id(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -86,6 +91,37 @@ class ApprovalEventLedgerTests(unittest.TestCase):
             append_approval_event(path, event(event_id="evt-002", approval_id="apr-002"), expected_plan_sha256=PLAN)
             self.assertTrue(path.read_bytes().startswith(previous))
             self.assertEqual(len(path.read_text(encoding="utf-8").splitlines()), 2)
+
+    def test_rejects_mixed_run_ids_in_one_ledger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.jsonl"
+            append_approval_event(path, event(), expected_plan_sha256=PLAN)
+            other = event(event_id="evt-002", approval_id="apr-002")
+            other["run_id"] = "run-another"
+            with self.assertRaisesRegex(EventLogError, "run_id mismatch"):
+                append_approval_event(path, other, expected_plan_sha256=PLAN)
+
+    def test_detects_tampered_historical_event_and_hash_chain(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.jsonl"
+            append_approval_event(path, event(), expected_plan_sha256=PLAN)
+            row = json.loads(path.read_text(encoding="utf-8"))
+            row["actor"] = "tampered"
+            path.write_text(json.dumps(row, sort_keys=True) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(EventLogError, "event hash mismatch"):
+                append_approval_event(path, event(event_id="evt-002", approval_id="apr-002"), expected_plan_sha256=PLAN)
+
+    def test_detects_schema_invalid_historical_event(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.jsonl"
+            append_approval_event(path, event(), expected_plan_sha256=PLAN)
+            row = json.loads(path.read_text(encoding="utf-8"))
+            row["payload"]["unexpected"] = True
+            from append_run_event import _event_digest
+            row["event_hash"] = _event_digest(row)
+            path.write_text(json.dumps(row, sort_keys=True) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(EventLogError, "historical event schema validation failed"):
+                append_approval_event(path, event(event_id="evt-002", approval_id="apr-002"), expected_plan_sha256=PLAN)
 
     def test_cli_derives_plan_hash_from_actual_file(self):
         with tempfile.TemporaryDirectory() as tmp:
