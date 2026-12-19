@@ -14,6 +14,7 @@ Turn verified product information and original assets into coherent marketplace 
 6. Skills are test-first: adversarial cases → contract tests → skill implementation → regression.
 7. Structural CI is necessary but does not replace semantic LLM evaluation or human visual inspection.
 8. Hard-fail defects block release regardless of average score.
+9. Every production run has immutable source hashes, versioned approvals, generation provenance, and QA evidence.
 
 ## Quick start
 ```bash
@@ -22,11 +23,13 @@ python scripts/validate_product_truth.py examples/olimp-rocky-creatine/product-t
 ```
 
 ## Current status
-All six specialist skills have adversarial eval suites and contract tests: Product Researcher, Marketplace Marketing Strategist, Creative Director, Image Generation Engineer, Product Fidelity & Compositor, and Elite Visual Auditor. The quality-report schema now enforces fail-closed release metadata: a report with hard failures cannot be marked PASS. Recent CI failures exposed exact wording/contract mismatches; a follow-up test correction has been committed and its latest run is pending. Semantic evals and actual rendered-image reviews remain separate release requirements.
+All six specialist skills have adversarial eval suites and contract tests. The Run Manifest v1.0 schema and lifecycle specification link Product Truth, Conversion Map, Style Lock, assets, provider runs, approvals, and QA reports. External repository research is documented in `docs/EXTERNAL_REPOSITORY_RESEARCH.md`, including inspected licenses and adoption decisions.
+
+Semantic evals and actual rendered-image reviews remain separate release requirements. The next engineering tasks are a valid manifest fixture/validator, SHA-256 asset inventory, image preflight, and guarded orchestration CLI.
 
 ## Repository map
 - `AGENTS.md`: global operating contract
-- `docs/`: design, workflow, implementation, decisions, evaluation gates
+- `docs/`: design, workflow, external research, implementation, decisions, evaluation gates
 - `skills/`: specialist agent skills and adversarial eval cases
 - `schemas/`: machine-readable contracts
 - `examples/`: product fixtures
