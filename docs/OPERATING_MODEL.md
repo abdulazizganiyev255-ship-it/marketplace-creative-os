@@ -70,7 +70,7 @@ python scripts/check_generation_gate.py \\
   --run-id <run-id>
 ```
 
-Only the result `READY_FOR_GENERATION` with a positive call limit opens the logical gate. This is not yet a provider executor or a hard OS-level enforcement boundary; provider adapters must call this gate before any paid request.
+The paid-generation event must include both a positive call limit and an explicit positive spend ceiling with currency. Only the result `READY_FOR_GENERATION` opens the logical gate. This is not yet a provider executor or a hard OS-level enforcement boundary; provider adapters must call this gate before any paid request.
 
 ## Current implementation boundary
 
