@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marketplace-creative-os.local/schemas/product-truth.schema.json",
   "title": "Product Truth Sheet",
   "type": "object",
   "required": [
@@ -60,7 +61,8 @@
         ],
         "properties": {
           "field": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "value": {},
           "status": {
@@ -90,11 +92,13 @@
         "type": "object",
         "required": [
           "claim",
-          "status"
+          "status",
+          "evidence"
         ],
         "properties": {
           "claim": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "evidence": {
             "type": [
@@ -108,13 +112,50 @@
               "conditional",
               "blocked"
             ]
+          },
+          "qualification": {
+            "type": "string"
           }
         },
         "additionalProperties": false
       }
     },
     "conflicts": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "field",
+          "sources"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "source"
+              ],
+              "properties": {
+                "value": {},
+                "source": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "resolution": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     "unknowns": {
       "type": "array",
@@ -123,13 +164,40 @@
       }
     },
     "asset_assessment": {
-      "type": "object"
+      "type": "object",
+      "required": [
+        "available",
+        "missing",
+        "fidelity_risks"
+      ],
+      "properties": {
+        "available": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fidelity_risks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "research_summary": {
       "type": "string"
     },
     "next_best_action": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     }
   },
   "additionalProperties": false
