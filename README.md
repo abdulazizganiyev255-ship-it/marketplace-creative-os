@@ -27,6 +27,7 @@ python scripts/start_order.py --request examples/olimp-rocky-creatine/order-requ
 python scripts/build_decision_packet.py --run-root ../marketplace-orders/run-olimp-rocky-demo
 python scripts/check_generation_gate.py --gallery-plan ../marketplace-orders/run-olimp-rocky-demo/05-creative-plan/draft-gallery-plan.json --ledger ../marketplace-orders/run-olimp-rocky-demo/06-approvals/events.jsonl --run-id run-olimp-rocky-demo
 python scripts/preflight_image_asset.py path/to/original-packshot.jpg
+python scripts/validate_provider_registry.py examples/provider-capability-registry.example.json
 ```
 
 ## Current status
@@ -40,7 +41,8 @@ Latest verified full regression CI run #207: 98 tests passed. The optimized push
 - `AGENTS.md`: global operating contract
 - `docs/`: design, workflow, external research, implementation, decisions, evaluation gates
 - `skills/`: specialist agent skills and adversarial eval cases
-- `schemas/`: machine-readable contracts
+- `schemas/`: machine-readable contracts, including the versioned provider capability registry
+- `examples/provider-capability-registry.example.json`: empty-by-default provider registry; populate only from current official documentation
 - `examples/`: product fixtures
 - `scripts/`: deterministic validation utilities
 - `tests/`: local contract tests
