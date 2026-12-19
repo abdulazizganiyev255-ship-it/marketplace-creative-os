@@ -38,6 +38,13 @@ Inspect:
 
 If critical product details cannot be verified from the source, stop and request a better packshot. Do not invent missing pixels or repaint unclear label details.
 
+### 2A. Dimension-aware placement
+- Measure the source product bounding box, aspect ratio, and effective resolution before choosing a scene.
+- Measure the reserved product zone in the scene and calculate the available display bounds without distorting the source.
+- If source and target aspect ratios conflict, recompose the scene, choose a compatible scene, or use a transparent/neutral zone; never squeeze the product to fit.
+- Preserve sufficient pixels for label legibility at the final display size.
+- Record target bounds, placed bounds, scale factor, and crop decision in the composition report.
+
 ### 3. Segmentation and masking
 - Segment only when necessary; preserve original pixels wherever possible.
 - Inspect the mask and edge transitions at 100% zoom.
@@ -53,6 +60,10 @@ If critical product details cannot be verified from the source, stop and request
 - Keep all important package information visible unless a specific crop has been explicitly approved.
 
 ### 5. Scene integration
+- Define explicit background, protected-product, and foreground layers with documented z-order.
+- Treat occlusion as a deliberate design decision, not an automatic realism effect.
+- Foreground props may overlap only approved non-critical product regions; never cover logo, label, variant, quantity, seals, or warnings.
+- Inspect all overlaps and masks at 100% zoom; hidden product geometry must never be hallucinated or reconstructed.
 - Match contact shadow, ambient occlusion, reflection, and light direction to the scene.
 - Do not let shadows, props, overlays, or effects obscure the label or mandatory warnings.
 - Do not alter package color to make it match the background.
