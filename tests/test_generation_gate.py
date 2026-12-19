@@ -24,6 +24,9 @@ def make_event(scope, decision, plan_hash, event_id, approval_id, call_limit=Non
     }
     if call_limit is not None:
         payload["authorized_call_limit"] = call_limit
+    if scope == "paid_generation" and decision == "APPROVED":
+        payload["authorized_spend"] = 25000
+        payload["currency"] = "UZS"
     return {
         "event_id": event_id,
         "run_id": RUN_ID,
