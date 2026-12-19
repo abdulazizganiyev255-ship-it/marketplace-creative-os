@@ -59,11 +59,11 @@ Validate actual exported file metadata against confirmed requirements: dimension
 Do not invent marketplace export requirements.
 
 ### 5A. Scene and interaction diagnostics
-When the brief includes people, hands, product use, or physical interaction:
+For interaction scenes that include people, hands, product use, or physical interaction:
 - Check contact points, grip, balance, scale, gravity, and plausible object affordances.
 - Inspect whether the scene implies an unsupported use case or product capability.
 - Record affordance plausibility separately from product identity and aesthetic quality.
-For every generated scene, compare the actual render with the approved prompt brief and Style Lock. Record prompt adherence separately from aesthetic quality; an attractive image that ignores required composition, text-safe zones, or buyer context is not a pass.
+For every generated scene, explicitly score prompt adherence by comparing the actual render with the approved prompt brief and Style Lock. Record prompt adherence separately from aesthetic quality; an attractive image that ignores required composition, text-safe zones, or buyer context is not a pass.
 
 ### 6. Evidence-based scoring
 Use this 100-point rubric:
