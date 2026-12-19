@@ -12,6 +12,8 @@ from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+from preflight_image_asset import ImagePreflightError, inspect_image
+
 ROOT = Path(__file__).resolve().parents[1]
 INTAKE_SCHEMA = ROOT / "schemas" / "order-intake.schema.json"
 TRUTH_SCHEMA = ROOT / "schemas" / "product-truth.schema.json"
@@ -180,6 +182,28 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
         if identity_errors:
             raise DecisionPacketError(" | ".join(identity_errors))
 
+    source_asset_preflight: list[dict[str, Any]] = []
+    for relative_path in intake.get("source_asset_files", []):
+        asset_path = _safe_run_file(root, relative_path)
+        try:
+            preflight = inspect_image(asset_path)
+        except (ImagePreflightError, OSError) as exc:
+            raise DecisionPacketError(f"source asset failed image preflight ({relative_path}): {exc}") from exc
+        source_asset_preflight.append({
+            "path": relative_path,
+            "mime_type": preflight["mime_type"],
+            "format": preflight["format"],
+            "byte_size": preflight["byte_size"],
+            "sha256": preflight["sha256"],
+            "width": preflight["width"],
+            "height": preflight["height"],
+            "raw_width": preflight["raw_width"],
+            "raw_height": preflight["raw_height"],
+            "exif_orientation": preflight["exif_orientation"],
+            "has_alpha": preflight["has_alpha"],
+            "validation": preflight["validation"],
+        })
+
     requested_slots = intake["deliverables"].get("gallery_slots", 5)
     slides = _slide_plan(truth, requested_slots)
     truth_digest = _digest(truth) if truth is not None else None
@@ -196,6 +220,7 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
         "source_digests": {
             "order_intake_sha256": hashlib.sha256(intake_path.read_bytes()).hexdigest(),
             "product_truth_sha256": truth_digest,
+            "source_asset_preflight": source_asset_preflight,
         },
         "generation_authorized": False,
     }
@@ -227,6 +252,11 @@ def build_decision_packet(run_root: Path) -> tuple[dict[str, Any], dict[str, Any
             "unknowns": unknowns,
             "asset_assessment": asset_assessment,
         },
+        "production_blockers": (
+            (["Product Truth is missing"] if truth is None else [])
+            + (["No original product image passed preflight"] if not source_asset_preflight else [])
+            + (["Product Truth contains unresolved conflicts"] if conflicts else [])
+        ),
         "recommended_decisions": [
             {"decision": "gallery_size", "value": requested_slots, "rationale": "Use the requested count; default is five purposeful slots, not a forced seven-image template."},
             {"decision": "claim_policy", "value": "verified_and_source_reported_facts_only; conditional_claims_require_review", "rationale": "Do not convert unknown or conditional facts into definitive marketing copy."},
